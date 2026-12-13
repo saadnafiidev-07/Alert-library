@@ -1,0 +1,1935 @@
+<!DOCTYPE html>
+<!--
+    Alert Library - Gallery
+    -------------------------------------------------
+    Overview page listing every alert and notification of the library.
+
+    Features
+    - Live preview of each alert, with Replay to restart its animation.
+    - Copy code puts the alert markup on the clipboard.
+    - Download ZIP gets that alert's folder (ready-made files in downloads/).
+    - The side menu and the search field filter the list.
+    - The hero tray plays a short loop of alerts (paused when the user
+      prefers reduced motion).
+
+    Notes
+    - Alert styles come from style.css; the page layout lives in gallery.css.
+    - Fonts are self-hosted in fonts/ (SIL Open Font License).
+    - The only script is the gallery logic at the bottom of this file.
+-->
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Alert Library</title>
+
+    <!-- Alert components (all variants) and gallery layout -->
+    <link rel="stylesheet" href="style.css">
+    <link rel="stylesheet" href="gallery.css">
+</head>
+<body>
+    <div class="shell">
+
+        <!-- ========== Side menu: brand, search, categories, bulk download ========== -->
+        <aside class="side">
+            <a class="brand" href="#top">
+                <!-- Logo mark: a warning sign -->
+                <svg viewBox="0 0 32 32" aria-hidden="true"><defs><linearGradient id="logo-grad" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#ff7a45"/><stop offset=".55" stop-color="#f0283c"/><stop offset="1" stop-color="#b3123f"/></linearGradient></defs><rect width="32" height="32" rx="6" fill="url(#logo-grad)"/><path d="M16 7v12" stroke="#fff" stroke-width="4" stroke-linecap="round"/><circle cx="16" cy="24.5" r="2.4" fill="#fff"/></svg>
+                <span>Alert Library</span>
+            </a>
+
+            <input id="search" type="search" placeholder="Search alerts" autocomplete="off" aria-label="Search alerts">
+
+            <!-- Category filter: data-cat is the category index, "all" shows everything -->
+            <nav class="nav" aria-label="Categories">
+                <button class="nav-item active" type="button" data-cat="all"><span>All alerts</span><b>50</b></button>
+                <button class="nav-item" type="button" data-cat="0"><span>Status Colors</span><b>10</b></button>
+                <button class="nav-item" type="button" data-cat="1"><span>Entrance Animations</span><b>10</b></button>
+                <button class="nav-item" type="button" data-cat="2"><span>Hover Effects</span><b>10</b></button>
+                <button class="nav-item" type="button" data-cat="3"><span>Toasts & Notifications</span><b>10</b></button>
+                <button class="nav-item" type="button" data-cat="4"><span>Style Variants</span><b>10</b></button>
+            </nav>
+
+            <!-- Bulk download: every alert folder in one ZIP -->
+            <a class="side-dl" href="downloads/all-alerts.zip" download>Download all 50 (ZIP)</a>
+        </aside>
+
+        <main class="main" id="top">
+
+            <!-- ========== Hero: headline and a live tray of alerts ========== -->
+            <header class="hero">
+                <div class="hero-copy">
+                    <h1>Alerts and notifications, ready to copy.</h1>
+                    <p>50 alerts in plain HTML and CSS. No framework, no icon font. Pick one, copy its code, or download its folder.</p>
+                </div>
+
+                <!-- Each slot is replaced in turn by the script, so the layout never jumps -->
+                <div class="tray" id="tray">
+                    <div class="slot">
+                        <div class="alert alert--success a-slide-left" role="alert">
+                            <span class="alert__icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><path d="m8.5 12.5 2.5 2.5 4.5-5"/></svg></span>
+                            <div class="alert__body">
+                                <strong class="alert__title">Saved</strong>
+                                <p class="alert__text">Your changes are saved.</p>
+                            </div>
+                            <button class="alert__close" type="button" aria-label="Dismiss" onclick="this.parentElement.hidden = true">&times;</button>
+                        </div>
+                    </div>
+                    <div class="slot">
+                        <div class="alert alert--error a-slide-left" role="alert">
+                            <span class="alert__icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><path d="m15 9-6 6M9 9l6 6"/></svg></span>
+                            <div class="alert__body">
+                                <strong class="alert__title">Payment failed</strong>
+                                <p class="alert__text">Your card was declined. Try another card.</p>
+                            </div>
+                            <button class="alert__close" type="button" aria-label="Dismiss" onclick="this.parentElement.hidden = true">&times;</button>
+                        </div>
+                    </div>
+                    <div class="slot">
+                        <div class="alert alert--info a-slide-left" role="alert">
+                            <span class="alert__icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 12a9 9 0 0 1 15-6.7L21 8"/><path d="M21 3v5h-5M21 12a9 9 0 0 1-15 6.7L3 16"/><path d="M8 16H3v5"/></svg></span>
+                            <div class="alert__body">
+                                <strong class="alert__title">Update ready</strong>
+                                <p class="alert__text">Version 2.4 adds dark mode.</p>
+                            </div>
+                            <button class="alert__close" type="button" aria-label="Dismiss" onclick="this.parentElement.hidden = true">&times;</button>
+                        </div>
+                    </div>
+                </div>
+            </header>
+
+            <!-- ========== Alert list, grouped by category ==========
+                 Each .item is one alert: .stage shows the live preview,
+                 data-code holds the copyable markup, and the ZIP link points
+                 to downloads/<slug>.zip -->
+
+            <!-- Category 1: Status Colors -->
+            <section class="group" data-cat="0" id="status">
+                <div class="group-head">
+                    <h2>Status Colors</h2>
+                    <p>Ten colors for success, errors and everything in between.</p>
+                </div>
+            <article class="item" data-name="success green status colors fade in lift alert--success a-fade h-lift" data-code="&lt;div class=&quot;alert alert--success a-fade h-lift&quot; role=&quot;alert&quot;&gt;
+    &lt;span class=&quot;alert__icon&quot;&gt;&lt;svg viewBox=&quot;0 0 24 24&quot; fill=&quot;none&quot; stroke=&quot;currentColor&quot; stroke-width=&quot;2&quot; stroke-linecap=&quot;round&quot; stroke-linejoin=&quot;round&quot; aria-hidden=&quot;true&quot;&gt;&lt;circle cx=&quot;12&quot; cy=&quot;12&quot; r=&quot;10&quot;/&gt;&lt;path d=&quot;m8.5 12.5 2.5 2.5 4.5-5&quot;/&gt;&lt;/svg&gt;&lt;/span&gt;
+    &lt;div class=&quot;alert__body&quot;&gt;
+        &lt;strong class=&quot;alert__title&quot;&gt;Saved&lt;/strong&gt;
+        &lt;p class=&quot;alert__text&quot;&gt;Your changes are saved.&lt;/p&gt;
+    &lt;/div&gt;
+    &lt;button class=&quot;alert__close&quot; type=&quot;button&quot; aria-label=&quot;Dismiss&quot; onclick=&quot;this.parentElement.hidden = true&quot;&gt;&amp;times;&lt;/button&gt;
+&lt;/div&gt;">
+                <div class="stage" style="background: #ffffff">
+                    <div class="alert alert--success a-fade h-lift" role="alert">
+                        <span class="alert__icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><path d="m8.5 12.5 2.5 2.5 4.5-5"/></svg></span>
+                        <div class="alert__body">
+                            <strong class="alert__title">Saved</strong>
+                            <p class="alert__text">Your changes are saved.</p>
+                        </div>
+                        <button class="alert__close" type="button" aria-label="Dismiss" onclick="this.parentElement.hidden = true">&times;</button>
+                    </div>
+                </div>
+                <div class="info">
+                    <h3><span class="num">01</span>Success Green</h3>
+                    <dl class="facts">
+                        <div><dt>Enters</dt><dd>Fade In</dd></div>
+                        <div><dt>Hover</dt><dd>Lift</dd></div>
+                    </dl>
+                    <code class="classes">alert alert--success a-fade h-lift</code>
+                    <div class="actions">
+                        <a class="btn-dl" href="downloads/01-success-green.zip" download>Download ZIP</a>
+                        <button class="act" type="button" data-act="replay">Replay</button>
+                        <button class="act" type="button" data-act="copy">Copy code</button>
+                        <a class="act" href="alerts/01-success-green/index.html">Open page</a>
+                    </div>
+                </div>
+            </article>
+            <article class="item" data-name="info blue status colors fade in lift alert--info a-fade h-lift" data-code="&lt;div class=&quot;alert alert--info a-fade h-lift&quot; role=&quot;alert&quot;&gt;
+    &lt;span class=&quot;alert__icon&quot;&gt;&lt;svg viewBox=&quot;0 0 24 24&quot; fill=&quot;none&quot; stroke=&quot;currentColor&quot; stroke-width=&quot;2&quot; stroke-linecap=&quot;round&quot; stroke-linejoin=&quot;round&quot; aria-hidden=&quot;true&quot;&gt;&lt;circle cx=&quot;12&quot; cy=&quot;12&quot; r=&quot;10&quot;/&gt;&lt;path d=&quot;M12 16v-4M12 8h.01&quot;/&gt;&lt;/svg&gt;&lt;/span&gt;
+    &lt;div class=&quot;alert__body&quot;&gt;
+        &lt;strong class=&quot;alert__title&quot;&gt;Draft restored&lt;/strong&gt;
+        &lt;p class=&quot;alert__text&quot;&gt;We recovered your last unsaved draft.&lt;/p&gt;
+    &lt;/div&gt;
+    &lt;button class=&quot;alert__close&quot; type=&quot;button&quot; aria-label=&quot;Dismiss&quot; onclick=&quot;this.parentElement.hidden = true&quot;&gt;&amp;times;&lt;/button&gt;
+&lt;/div&gt;">
+                <div class="stage" style="background: #ffffff">
+                    <div class="alert alert--info a-fade h-lift" role="alert">
+                        <span class="alert__icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><path d="M12 16v-4M12 8h.01"/></svg></span>
+                        <div class="alert__body">
+                            <strong class="alert__title">Draft restored</strong>
+                            <p class="alert__text">We recovered your last unsaved draft.</p>
+                        </div>
+                        <button class="alert__close" type="button" aria-label="Dismiss" onclick="this.parentElement.hidden = true">&times;</button>
+                    </div>
+                </div>
+                <div class="info">
+                    <h3><span class="num">02</span>Info Blue</h3>
+                    <dl class="facts">
+                        <div><dt>Enters</dt><dd>Fade In</dd></div>
+                        <div><dt>Hover</dt><dd>Lift</dd></div>
+                    </dl>
+                    <code class="classes">alert alert--info a-fade h-lift</code>
+                    <div class="actions">
+                        <a class="btn-dl" href="downloads/02-info-blue.zip" download>Download ZIP</a>
+                        <button class="act" type="button" data-act="replay">Replay</button>
+                        <button class="act" type="button" data-act="copy">Copy code</button>
+                        <a class="act" href="alerts/02-info-blue/index.html">Open page</a>
+                    </div>
+                </div>
+            </article>
+            <article class="item" data-name="warning amber status colors fade in lift alert--warning a-fade h-lift" data-code="&lt;div class=&quot;alert alert--warning a-fade h-lift&quot; role=&quot;alert&quot;&gt;
+    &lt;span class=&quot;alert__icon&quot;&gt;&lt;svg viewBox=&quot;0 0 24 24&quot; fill=&quot;none&quot; stroke=&quot;currentColor&quot; stroke-width=&quot;2&quot; stroke-linecap=&quot;round&quot; stroke-linejoin=&quot;round&quot; aria-hidden=&quot;true&quot;&gt;&lt;path d=&quot;M10.3 3.9 1.8 18a2 2 0 0 0 1.7 3h17a2 2 0 0 0 1.7-3L13.7 3.9a2 2 0 0 0-3.4 0z&quot;/&gt;&lt;path d=&quot;M12 9v4M12 17h.01&quot;/&gt;&lt;/svg&gt;&lt;/span&gt;
+    &lt;div class=&quot;alert__body&quot;&gt;
+        &lt;strong class=&quot;alert__title&quot;&gt;Session expiring&lt;/strong&gt;
+        &lt;p class=&quot;alert__text&quot;&gt;You will be signed out in 5 minutes.&lt;/p&gt;
+    &lt;/div&gt;
+    &lt;button class=&quot;alert__close&quot; type=&quot;button&quot; aria-label=&quot;Dismiss&quot; onclick=&quot;this.parentElement.hidden = true&quot;&gt;&amp;times;&lt;/button&gt;
+&lt;/div&gt;">
+                <div class="stage" style="background: #ffffff">
+                    <div class="alert alert--warning a-fade h-lift" role="alert">
+                        <span class="alert__icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10.3 3.9 1.8 18a2 2 0 0 0 1.7 3h17a2 2 0 0 0 1.7-3L13.7 3.9a2 2 0 0 0-3.4 0z"/><path d="M12 9v4M12 17h.01"/></svg></span>
+                        <div class="alert__body">
+                            <strong class="alert__title">Session expiring</strong>
+                            <p class="alert__text">You will be signed out in 5 minutes.</p>
+                        </div>
+                        <button class="alert__close" type="button" aria-label="Dismiss" onclick="this.parentElement.hidden = true">&times;</button>
+                    </div>
+                </div>
+                <div class="info">
+                    <h3><span class="num">03</span>Warning Amber</h3>
+                    <dl class="facts">
+                        <div><dt>Enters</dt><dd>Fade In</dd></div>
+                        <div><dt>Hover</dt><dd>Lift</dd></div>
+                    </dl>
+                    <code class="classes">alert alert--warning a-fade h-lift</code>
+                    <div class="actions">
+                        <a class="btn-dl" href="downloads/03-warning-amber.zip" download>Download ZIP</a>
+                        <button class="act" type="button" data-act="replay">Replay</button>
+                        <button class="act" type="button" data-act="copy">Copy code</button>
+                        <a class="act" href="alerts/03-warning-amber/index.html">Open page</a>
+                    </div>
+                </div>
+            </article>
+            <article class="item" data-name="error red status colors fade in lift alert--error a-fade h-lift" data-code="&lt;div class=&quot;alert alert--error a-fade h-lift&quot; role=&quot;alert&quot;&gt;
+    &lt;span class=&quot;alert__icon&quot;&gt;&lt;svg viewBox=&quot;0 0 24 24&quot; fill=&quot;none&quot; stroke=&quot;currentColor&quot; stroke-width=&quot;2&quot; stroke-linecap=&quot;round&quot; stroke-linejoin=&quot;round&quot; aria-hidden=&quot;true&quot;&gt;&lt;circle cx=&quot;12&quot; cy=&quot;12&quot; r=&quot;10&quot;/&gt;&lt;path d=&quot;m15 9-6 6M9 9l6 6&quot;/&gt;&lt;/svg&gt;&lt;/span&gt;
+    &lt;div class=&quot;alert__body&quot;&gt;
+        &lt;strong class=&quot;alert__title&quot;&gt;Payment failed&lt;/strong&gt;
+        &lt;p class=&quot;alert__text&quot;&gt;Your card was declined. Try another card.&lt;/p&gt;
+    &lt;/div&gt;
+    &lt;button class=&quot;alert__close&quot; type=&quot;button&quot; aria-label=&quot;Dismiss&quot; onclick=&quot;this.parentElement.hidden = true&quot;&gt;&amp;times;&lt;/button&gt;
+&lt;/div&gt;">
+                <div class="stage" style="background: #ffffff">
+                    <div class="alert alert--error a-fade h-lift" role="alert">
+                        <span class="alert__icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><path d="m15 9-6 6M9 9l6 6"/></svg></span>
+                        <div class="alert__body">
+                            <strong class="alert__title">Payment failed</strong>
+                            <p class="alert__text">Your card was declined. Try another card.</p>
+                        </div>
+                        <button class="alert__close" type="button" aria-label="Dismiss" onclick="this.parentElement.hidden = true">&times;</button>
+                    </div>
+                </div>
+                <div class="info">
+                    <h3><span class="num">04</span>Error Red</h3>
+                    <dl class="facts">
+                        <div><dt>Enters</dt><dd>Fade In</dd></div>
+                        <div><dt>Hover</dt><dd>Lift</dd></div>
+                    </dl>
+                    <code class="classes">alert alert--error a-fade h-lift</code>
+                    <div class="actions">
+                        <a class="btn-dl" href="downloads/04-error-red.zip" download>Download ZIP</a>
+                        <button class="act" type="button" data-act="replay">Replay</button>
+                        <button class="act" type="button" data-act="copy">Copy code</button>
+                        <a class="act" href="alerts/04-error-red/index.html">Open page</a>
+                    </div>
+                </div>
+            </article>
+            <article class="item" data-name="neutral slate status colors fade in lift alert--neutral a-fade h-lift" data-code="&lt;div class=&quot;alert alert--neutral a-fade h-lift&quot; role=&quot;alert&quot;&gt;
+    &lt;span class=&quot;alert__icon&quot;&gt;&lt;svg viewBox=&quot;0 0 24 24&quot; fill=&quot;none&quot; stroke=&quot;currentColor&quot; stroke-width=&quot;2&quot; stroke-linecap=&quot;round&quot; stroke-linejoin=&quot;round&quot; aria-hidden=&quot;true&quot;&gt;&lt;path d=&quot;M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9&quot;/&gt;&lt;path d=&quot;M10.3 21a1.9 1.9 0 0 0 3.4 0&quot;/&gt;&lt;/svg&gt;&lt;/span&gt;
+    &lt;div class=&quot;alert__body&quot;&gt;
+        &lt;strong class=&quot;alert__title&quot;&gt;Report ready&lt;/strong&gt;
+        &lt;p class=&quot;alert__text&quot;&gt;The monthly summary is ready to download.&lt;/p&gt;
+    &lt;/div&gt;
+    &lt;button class=&quot;alert__close&quot; type=&quot;button&quot; aria-label=&quot;Dismiss&quot; onclick=&quot;this.parentElement.hidden = true&quot;&gt;&amp;times;&lt;/button&gt;
+&lt;/div&gt;">
+                <div class="stage" style="background: #ffffff">
+                    <div class="alert alert--neutral a-fade h-lift" role="alert">
+                        <span class="alert__icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9"/><path d="M10.3 21a1.9 1.9 0 0 0 3.4 0"/></svg></span>
+                        <div class="alert__body">
+                            <strong class="alert__title">Report ready</strong>
+                            <p class="alert__text">The monthly summary is ready to download.</p>
+                        </div>
+                        <button class="alert__close" type="button" aria-label="Dismiss" onclick="this.parentElement.hidden = true">&times;</button>
+                    </div>
+                </div>
+                <div class="info">
+                    <h3><span class="num">05</span>Neutral Slate</h3>
+                    <dl class="facts">
+                        <div><dt>Enters</dt><dd>Fade In</dd></div>
+                        <div><dt>Hover</dt><dd>Lift</dd></div>
+                    </dl>
+                    <code class="classes">alert alert--neutral a-fade h-lift</code>
+                    <div class="actions">
+                        <a class="btn-dl" href="downloads/05-neutral-slate.zip" download>Download ZIP</a>
+                        <button class="act" type="button" data-act="replay">Replay</button>
+                        <button class="act" type="button" data-act="copy">Copy code</button>
+                        <a class="act" href="alerts/05-neutral-slate/index.html">Open page</a>
+                    </div>
+                </div>
+            </article>
+            <article class="item" data-name="violet status colors fade in lift alert--violet a-fade h-lift" data-code="&lt;div class=&quot;alert alert--violet a-fade h-lift&quot; role=&quot;alert&quot;&gt;
+    &lt;span class=&quot;alert__icon&quot;&gt;&lt;svg viewBox=&quot;0 0 24 24&quot; fill=&quot;none&quot; stroke=&quot;currentColor&quot; stroke-width=&quot;2&quot; stroke-linecap=&quot;round&quot; stroke-linejoin=&quot;round&quot; aria-hidden=&quot;true&quot;&gt;&lt;path d=&quot;m12 2 2.9 6.9 7.1.6-5.4 4.7 1.7 7-6.3-3.8-6.3 3.8 1.7-7L2 9.5l7.1-.6z&quot;/&gt;&lt;/svg&gt;&lt;/span&gt;
+    &lt;div class=&quot;alert__body&quot;&gt;
+        &lt;strong class=&quot;alert__title&quot;&gt;Shortcut&lt;/strong&gt;
+        &lt;p class=&quot;alert__text&quot;&gt;Press / to search from anywhere.&lt;/p&gt;
+    &lt;/div&gt;
+    &lt;button class=&quot;alert__close&quot; type=&quot;button&quot; aria-label=&quot;Dismiss&quot; onclick=&quot;this.parentElement.hidden = true&quot;&gt;&amp;times;&lt;/button&gt;
+&lt;/div&gt;">
+                <div class="stage" style="background: #ffffff">
+                    <div class="alert alert--violet a-fade h-lift" role="alert">
+                        <span class="alert__icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m12 2 2.9 6.9 7.1.6-5.4 4.7 1.7 7-6.3-3.8-6.3 3.8 1.7-7L2 9.5l7.1-.6z"/></svg></span>
+                        <div class="alert__body">
+                            <strong class="alert__title">Shortcut</strong>
+                            <p class="alert__text">Press / to search from anywhere.</p>
+                        </div>
+                        <button class="alert__close" type="button" aria-label="Dismiss" onclick="this.parentElement.hidden = true">&times;</button>
+                    </div>
+                </div>
+                <div class="info">
+                    <h3><span class="num">06</span>Violet</h3>
+                    <dl class="facts">
+                        <div><dt>Enters</dt><dd>Fade In</dd></div>
+                        <div><dt>Hover</dt><dd>Lift</dd></div>
+                    </dl>
+                    <code class="classes">alert alert--violet a-fade h-lift</code>
+                    <div class="actions">
+                        <a class="btn-dl" href="downloads/06-violet.zip" download>Download ZIP</a>
+                        <button class="act" type="button" data-act="replay">Replay</button>
+                        <button class="act" type="button" data-act="copy">Copy code</button>
+                        <a class="act" href="alerts/06-violet/index.html">Open page</a>
+                    </div>
+                </div>
+            </article>
+            <article class="item" data-name="teal status colors fade in lift alert--teal a-fade h-lift" data-code="&lt;div class=&quot;alert alert--teal a-fade h-lift&quot; role=&quot;alert&quot;&gt;
+    &lt;span class=&quot;alert__icon&quot;&gt;&lt;svg viewBox=&quot;0 0 24 24&quot; fill=&quot;none&quot; stroke=&quot;currentColor&quot; stroke-width=&quot;2&quot; stroke-linecap=&quot;round&quot; stroke-linejoin=&quot;round&quot; aria-hidden=&quot;true&quot;&gt;&lt;path d=&quot;M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z&quot;/&gt;&lt;path d=&quot;m9 12 2 2 4-4&quot;/&gt;&lt;/svg&gt;&lt;/span&gt;
+    &lt;div class=&quot;alert__body&quot;&gt;
+        &lt;strong class=&quot;alert__title&quot;&gt;Two-factor is on&lt;/strong&gt;
+        &lt;p class=&quot;alert__text&quot;&gt;Your account is now better protected.&lt;/p&gt;
+    &lt;/div&gt;
+    &lt;button class=&quot;alert__close&quot; type=&quot;button&quot; aria-label=&quot;Dismiss&quot; onclick=&quot;this.parentElement.hidden = true&quot;&gt;&amp;times;&lt;/button&gt;
+&lt;/div&gt;">
+                <div class="stage" style="background: #ffffff">
+                    <div class="alert alert--teal a-fade h-lift" role="alert">
+                        <span class="alert__icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/><path d="m9 12 2 2 4-4"/></svg></span>
+                        <div class="alert__body">
+                            <strong class="alert__title">Two-factor is on</strong>
+                            <p class="alert__text">Your account is now better protected.</p>
+                        </div>
+                        <button class="alert__close" type="button" aria-label="Dismiss" onclick="this.parentElement.hidden = true">&times;</button>
+                    </div>
+                </div>
+                <div class="info">
+                    <h3><span class="num">07</span>Teal</h3>
+                    <dl class="facts">
+                        <div><dt>Enters</dt><dd>Fade In</dd></div>
+                        <div><dt>Hover</dt><dd>Lift</dd></div>
+                    </dl>
+                    <code class="classes">alert alert--teal a-fade h-lift</code>
+                    <div class="actions">
+                        <a class="btn-dl" href="downloads/07-teal.zip" download>Download ZIP</a>
+                        <button class="act" type="button" data-act="replay">Replay</button>
+                        <button class="act" type="button" data-act="copy">Copy code</button>
+                        <a class="act" href="alerts/07-teal/index.html">Open page</a>
+                    </div>
+                </div>
+            </article>
+            <article class="item" data-name="rose status colors fade in lift alert--rose a-fade h-lift" data-code="&lt;div class=&quot;alert alert--rose a-fade h-lift&quot; role=&quot;alert&quot;&gt;
+    &lt;span class=&quot;alert__icon&quot;&gt;&lt;svg viewBox=&quot;0 0 24 24&quot; fill=&quot;none&quot; stroke=&quot;currentColor&quot; stroke-width=&quot;2&quot; stroke-linecap=&quot;round&quot; stroke-linejoin=&quot;round&quot; aria-hidden=&quot;true&quot;&gt;&lt;path d=&quot;M20.8 4.6a5.5 5.5 0 0 0-7.8 0L12 5.7l-1-1.1a5.5 5.5 0 0 0-7.8 7.8l1 1.1L12 21l7.8-7.5 1-1.1a5.5 5.5 0 0 0 0-7.8z&quot;/&gt;&lt;/svg&gt;&lt;/span&gt;
+    &lt;div class=&quot;alert__body&quot;&gt;
+        &lt;strong class=&quot;alert__title&quot;&gt;New like&lt;/strong&gt;
+        &lt;p class=&quot;alert__text&quot;&gt;Your photo just got a new like.&lt;/p&gt;
+    &lt;/div&gt;
+    &lt;button class=&quot;alert__close&quot; type=&quot;button&quot; aria-label=&quot;Dismiss&quot; onclick=&quot;this.parentElement.hidden = true&quot;&gt;&amp;times;&lt;/button&gt;
+&lt;/div&gt;">
+                <div class="stage" style="background: #ffffff">
+                    <div class="alert alert--rose a-fade h-lift" role="alert">
+                        <span class="alert__icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20.8 4.6a5.5 5.5 0 0 0-7.8 0L12 5.7l-1-1.1a5.5 5.5 0 0 0-7.8 7.8l1 1.1L12 21l7.8-7.5 1-1.1a5.5 5.5 0 0 0 0-7.8z"/></svg></span>
+                        <div class="alert__body">
+                            <strong class="alert__title">New like</strong>
+                            <p class="alert__text">Your photo just got a new like.</p>
+                        </div>
+                        <button class="alert__close" type="button" aria-label="Dismiss" onclick="this.parentElement.hidden = true">&times;</button>
+                    </div>
+                </div>
+                <div class="info">
+                    <h3><span class="num">08</span>Rose</h3>
+                    <dl class="facts">
+                        <div><dt>Enters</dt><dd>Fade In</dd></div>
+                        <div><dt>Hover</dt><dd>Lift</dd></div>
+                    </dl>
+                    <code class="classes">alert alert--rose a-fade h-lift</code>
+                    <div class="actions">
+                        <a class="btn-dl" href="downloads/08-rose.zip" download>Download ZIP</a>
+                        <button class="act" type="button" data-act="replay">Replay</button>
+                        <button class="act" type="button" data-act="copy">Copy code</button>
+                        <a class="act" href="alerts/08-rose/index.html">Open page</a>
+                    </div>
+                </div>
+            </article>
+            <article class="item" data-name="orange status colors fade in lift alert--orange a-fade h-lift" data-code="&lt;div class=&quot;alert alert--orange a-fade h-lift&quot; role=&quot;alert&quot;&gt;
+    &lt;span class=&quot;alert__icon&quot;&gt;&lt;svg viewBox=&quot;0 0 24 24&quot; fill=&quot;none&quot; stroke=&quot;currentColor&quot; stroke-width=&quot;2&quot; stroke-linecap=&quot;round&quot; stroke-linejoin=&quot;round&quot; aria-hidden=&quot;true&quot;&gt;&lt;path d=&quot;M13 2 3 14h9l-1 8 10-12h-9z&quot;/&gt;&lt;/svg&gt;&lt;/span&gt;
+    &lt;div class=&quot;alert__body&quot;&gt;
+        &lt;strong class=&quot;alert__title&quot;&gt;Flash sale&lt;/strong&gt;
+        &lt;p class=&quot;alert__text&quot;&gt;Prices drop again at midnight.&lt;/p&gt;
+    &lt;/div&gt;
+    &lt;button class=&quot;alert__close&quot; type=&quot;button&quot; aria-label=&quot;Dismiss&quot; onclick=&quot;this.parentElement.hidden = true&quot;&gt;&amp;times;&lt;/button&gt;
+&lt;/div&gt;">
+                <div class="stage" style="background: #ffffff">
+                    <div class="alert alert--orange a-fade h-lift" role="alert">
+                        <span class="alert__icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M13 2 3 14h9l-1 8 10-12h-9z"/></svg></span>
+                        <div class="alert__body">
+                            <strong class="alert__title">Flash sale</strong>
+                            <p class="alert__text">Prices drop again at midnight.</p>
+                        </div>
+                        <button class="alert__close" type="button" aria-label="Dismiss" onclick="this.parentElement.hidden = true">&times;</button>
+                    </div>
+                </div>
+                <div class="info">
+                    <h3><span class="num">09</span>Orange</h3>
+                    <dl class="facts">
+                        <div><dt>Enters</dt><dd>Fade In</dd></div>
+                        <div><dt>Hover</dt><dd>Lift</dd></div>
+                    </dl>
+                    <code class="classes">alert alert--orange a-fade h-lift</code>
+                    <div class="actions">
+                        <a class="btn-dl" href="downloads/09-orange.zip" download>Download ZIP</a>
+                        <button class="act" type="button" data-act="replay">Replay</button>
+                        <button class="act" type="button" data-act="copy">Copy code</button>
+                        <a class="act" href="alerts/09-orange/index.html">Open page</a>
+                    </div>
+                </div>
+            </article>
+            <article class="item" data-name="midnight status colors fade in lift alert--midnight a-fade h-lift" data-code="&lt;div class=&quot;alert alert--midnight a-fade h-lift&quot; role=&quot;alert&quot;&gt;
+    &lt;span class=&quot;alert__icon&quot;&gt;&lt;svg viewBox=&quot;0 0 24 24&quot; fill=&quot;none&quot; stroke=&quot;currentColor&quot; stroke-width=&quot;2&quot; stroke-linecap=&quot;round&quot; stroke-linejoin=&quot;round&quot; aria-hidden=&quot;true&quot;&gt;&lt;path d=&quot;M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z&quot;/&gt;&lt;/svg&gt;&lt;/span&gt;
+    &lt;div class=&quot;alert__body&quot;&gt;
+        &lt;strong class=&quot;alert__title&quot;&gt;Dark mode&lt;/strong&gt;
+        &lt;p class=&quot;alert__text&quot;&gt;The dark theme is now on.&lt;/p&gt;
+    &lt;/div&gt;
+    &lt;button class=&quot;alert__close&quot; type=&quot;button&quot; aria-label=&quot;Dismiss&quot; onclick=&quot;this.parentElement.hidden = true&quot;&gt;&amp;times;&lt;/button&gt;
+&lt;/div&gt;">
+                <div class="stage" style="background: #0b1020">
+                    <div class="alert alert--midnight a-fade h-lift" role="alert">
+                        <span class="alert__icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/></svg></span>
+                        <div class="alert__body">
+                            <strong class="alert__title">Dark mode</strong>
+                            <p class="alert__text">The dark theme is now on.</p>
+                        </div>
+                        <button class="alert__close" type="button" aria-label="Dismiss" onclick="this.parentElement.hidden = true">&times;</button>
+                    </div>
+                </div>
+                <div class="info">
+                    <h3><span class="num">10</span>Midnight</h3>
+                    <dl class="facts">
+                        <div><dt>Enters</dt><dd>Fade In</dd></div>
+                        <div><dt>Hover</dt><dd>Lift</dd></div>
+                    </dl>
+                    <code class="classes">alert alert--midnight a-fade h-lift</code>
+                    <div class="actions">
+                        <a class="btn-dl" href="downloads/10-midnight.zip" download>Download ZIP</a>
+                        <button class="act" type="button" data-act="replay">Replay</button>
+                        <button class="act" type="button" data-act="copy">Copy code</button>
+                        <a class="act" href="alerts/10-midnight/index.html">Open page</a>
+                    </div>
+                </div>
+            </article>
+            </section>
+
+            <!-- Category 2: Entrance Animations -->
+            <section class="group" data-cat="1" id="entrance">
+                <div class="group-head">
+                    <h2>Entrance Animations</h2>
+                    <p>How an alert arrives. Use Replay to watch it again.</p>
+                </div>
+            <article class="item" data-name="slide in left entrance animations slide in left lift alert--info a-slide-left h-lift" data-code="&lt;div class=&quot;alert alert--info a-slide-left h-lift&quot; role=&quot;alert&quot;&gt;
+    &lt;span class=&quot;alert__icon&quot;&gt;&lt;svg viewBox=&quot;0 0 24 24&quot; fill=&quot;none&quot; stroke=&quot;currentColor&quot; stroke-width=&quot;2&quot; stroke-linecap=&quot;round&quot; stroke-linejoin=&quot;round&quot; aria-hidden=&quot;true&quot;&gt;&lt;circle cx=&quot;12&quot; cy=&quot;12&quot; r=&quot;10&quot;/&gt;&lt;path d=&quot;M12 16v-4M12 8h.01&quot;/&gt;&lt;/svg&gt;&lt;/span&gt;
+    &lt;div class=&quot;alert__body&quot;&gt;
+        &lt;strong class=&quot;alert__title&quot;&gt;Slide In Left&lt;/strong&gt;
+        &lt;p class=&quot;alert__text&quot;&gt;This alert slides in from the left.&lt;/p&gt;
+    &lt;/div&gt;
+    &lt;button class=&quot;alert__close&quot; type=&quot;button&quot; aria-label=&quot;Dismiss&quot; onclick=&quot;this.parentElement.hidden = true&quot;&gt;&amp;times;&lt;/button&gt;
+&lt;/div&gt;">
+                <div class="stage" style="background: #ffffff">
+                    <div class="alert alert--info a-slide-left h-lift" role="alert">
+                        <span class="alert__icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><path d="M12 16v-4M12 8h.01"/></svg></span>
+                        <div class="alert__body">
+                            <strong class="alert__title">Slide In Left</strong>
+                            <p class="alert__text">This alert slides in from the left.</p>
+                        </div>
+                        <button class="alert__close" type="button" aria-label="Dismiss" onclick="this.parentElement.hidden = true">&times;</button>
+                    </div>
+                </div>
+                <div class="info">
+                    <h3><span class="num">11</span>Slide In Left</h3>
+                    <dl class="facts">
+                        <div><dt>Enters</dt><dd>Slide In Left</dd></div>
+                        <div><dt>Hover</dt><dd>Lift</dd></div>
+                    </dl>
+                    <code class="classes">alert alert--info a-slide-left h-lift</code>
+                    <div class="actions">
+                        <a class="btn-dl" href="downloads/11-slide-in-left.zip" download>Download ZIP</a>
+                        <button class="act" type="button" data-act="replay">Replay</button>
+                        <button class="act" type="button" data-act="copy">Copy code</button>
+                        <a class="act" href="alerts/11-slide-in-left/index.html">Open page</a>
+                    </div>
+                </div>
+            </article>
+            <article class="item" data-name="slide in right entrance animations slide in right lift alert--success a-slide-right h-lift" data-code="&lt;div class=&quot;alert alert--success a-slide-right h-lift&quot; role=&quot;alert&quot;&gt;
+    &lt;span class=&quot;alert__icon&quot;&gt;&lt;svg viewBox=&quot;0 0 24 24&quot; fill=&quot;none&quot; stroke=&quot;currentColor&quot; stroke-width=&quot;2&quot; stroke-linecap=&quot;round&quot; stroke-linejoin=&quot;round&quot; aria-hidden=&quot;true&quot;&gt;&lt;circle cx=&quot;12&quot; cy=&quot;12&quot; r=&quot;10&quot;/&gt;&lt;path d=&quot;m8.5 12.5 2.5 2.5 4.5-5&quot;/&gt;&lt;/svg&gt;&lt;/span&gt;
+    &lt;div class=&quot;alert__body&quot;&gt;
+        &lt;strong class=&quot;alert__title&quot;&gt;Slide In Right&lt;/strong&gt;
+        &lt;p class=&quot;alert__text&quot;&gt;This alert slides in from the right.&lt;/p&gt;
+    &lt;/div&gt;
+    &lt;button class=&quot;alert__close&quot; type=&quot;button&quot; aria-label=&quot;Dismiss&quot; onclick=&quot;this.parentElement.hidden = true&quot;&gt;&amp;times;&lt;/button&gt;
+&lt;/div&gt;">
+                <div class="stage" style="background: #ffffff">
+                    <div class="alert alert--success a-slide-right h-lift" role="alert">
+                        <span class="alert__icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><path d="m8.5 12.5 2.5 2.5 4.5-5"/></svg></span>
+                        <div class="alert__body">
+                            <strong class="alert__title">Slide In Right</strong>
+                            <p class="alert__text">This alert slides in from the right.</p>
+                        </div>
+                        <button class="alert__close" type="button" aria-label="Dismiss" onclick="this.parentElement.hidden = true">&times;</button>
+                    </div>
+                </div>
+                <div class="info">
+                    <h3><span class="num">12</span>Slide In Right</h3>
+                    <dl class="facts">
+                        <div><dt>Enters</dt><dd>Slide In Right</dd></div>
+                        <div><dt>Hover</dt><dd>Lift</dd></div>
+                    </dl>
+                    <code class="classes">alert alert--success a-slide-right h-lift</code>
+                    <div class="actions">
+                        <a class="btn-dl" href="downloads/12-slide-in-right.zip" download>Download ZIP</a>
+                        <button class="act" type="button" data-act="replay">Replay</button>
+                        <button class="act" type="button" data-act="copy">Copy code</button>
+                        <a class="act" href="alerts/12-slide-in-right/index.html">Open page</a>
+                    </div>
+                </div>
+            </article>
+            <article class="item" data-name="slide in down entrance animations slide in down lift alert--warning a-slide-down h-lift" data-code="&lt;div class=&quot;alert alert--warning a-slide-down h-lift&quot; role=&quot;alert&quot;&gt;
+    &lt;span class=&quot;alert__icon&quot;&gt;&lt;svg viewBox=&quot;0 0 24 24&quot; fill=&quot;none&quot; stroke=&quot;currentColor&quot; stroke-width=&quot;2&quot; stroke-linecap=&quot;round&quot; stroke-linejoin=&quot;round&quot; aria-hidden=&quot;true&quot;&gt;&lt;path d=&quot;M10.3 3.9 1.8 18a2 2 0 0 0 1.7 3h17a2 2 0 0 0 1.7-3L13.7 3.9a2 2 0 0 0-3.4 0z&quot;/&gt;&lt;path d=&quot;M12 9v4M12 17h.01&quot;/&gt;&lt;/svg&gt;&lt;/span&gt;
+    &lt;div class=&quot;alert__body&quot;&gt;
+        &lt;strong class=&quot;alert__title&quot;&gt;Slide In Down&lt;/strong&gt;
+        &lt;p class=&quot;alert__text&quot;&gt;This alert drops in from above.&lt;/p&gt;
+    &lt;/div&gt;
+    &lt;button class=&quot;alert__close&quot; type=&quot;button&quot; aria-label=&quot;Dismiss&quot; onclick=&quot;this.parentElement.hidden = true&quot;&gt;&amp;times;&lt;/button&gt;
+&lt;/div&gt;">
+                <div class="stage" style="background: #ffffff">
+                    <div class="alert alert--warning a-slide-down h-lift" role="alert">
+                        <span class="alert__icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10.3 3.9 1.8 18a2 2 0 0 0 1.7 3h17a2 2 0 0 0 1.7-3L13.7 3.9a2 2 0 0 0-3.4 0z"/><path d="M12 9v4M12 17h.01"/></svg></span>
+                        <div class="alert__body">
+                            <strong class="alert__title">Slide In Down</strong>
+                            <p class="alert__text">This alert drops in from above.</p>
+                        </div>
+                        <button class="alert__close" type="button" aria-label="Dismiss" onclick="this.parentElement.hidden = true">&times;</button>
+                    </div>
+                </div>
+                <div class="info">
+                    <h3><span class="num">13</span>Slide In Down</h3>
+                    <dl class="facts">
+                        <div><dt>Enters</dt><dd>Slide In Down</dd></div>
+                        <div><dt>Hover</dt><dd>Lift</dd></div>
+                    </dl>
+                    <code class="classes">alert alert--warning a-slide-down h-lift</code>
+                    <div class="actions">
+                        <a class="btn-dl" href="downloads/13-slide-in-down.zip" download>Download ZIP</a>
+                        <button class="act" type="button" data-act="replay">Replay</button>
+                        <button class="act" type="button" data-act="copy">Copy code</button>
+                        <a class="act" href="alerts/13-slide-in-down/index.html">Open page</a>
+                    </div>
+                </div>
+            </article>
+            <article class="item" data-name="slide in up entrance animations slide in up lift alert--violet a-slide-up h-lift" data-code="&lt;div class=&quot;alert alert--violet a-slide-up h-lift&quot; role=&quot;alert&quot;&gt;
+    &lt;span class=&quot;alert__icon&quot;&gt;&lt;svg viewBox=&quot;0 0 24 24&quot; fill=&quot;none&quot; stroke=&quot;currentColor&quot; stroke-width=&quot;2&quot; stroke-linecap=&quot;round&quot; stroke-linejoin=&quot;round&quot; aria-hidden=&quot;true&quot;&gt;&lt;path d=&quot;m12 2 2.9 6.9 7.1.6-5.4 4.7 1.7 7-6.3-3.8-6.3 3.8 1.7-7L2 9.5l7.1-.6z&quot;/&gt;&lt;/svg&gt;&lt;/span&gt;
+    &lt;div class=&quot;alert__body&quot;&gt;
+        &lt;strong class=&quot;alert__title&quot;&gt;Slide In Up&lt;/strong&gt;
+        &lt;p class=&quot;alert__text&quot;&gt;This alert rises in from below.&lt;/p&gt;
+    &lt;/div&gt;
+    &lt;button class=&quot;alert__close&quot; type=&quot;button&quot; aria-label=&quot;Dismiss&quot; onclick=&quot;this.parentElement.hidden = true&quot;&gt;&amp;times;&lt;/button&gt;
+&lt;/div&gt;">
+                <div class="stage" style="background: #ffffff">
+                    <div class="alert alert--violet a-slide-up h-lift" role="alert">
+                        <span class="alert__icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m12 2 2.9 6.9 7.1.6-5.4 4.7 1.7 7-6.3-3.8-6.3 3.8 1.7-7L2 9.5l7.1-.6z"/></svg></span>
+                        <div class="alert__body">
+                            <strong class="alert__title">Slide In Up</strong>
+                            <p class="alert__text">This alert rises in from below.</p>
+                        </div>
+                        <button class="alert__close" type="button" aria-label="Dismiss" onclick="this.parentElement.hidden = true">&times;</button>
+                    </div>
+                </div>
+                <div class="info">
+                    <h3><span class="num">14</span>Slide In Up</h3>
+                    <dl class="facts">
+                        <div><dt>Enters</dt><dd>Slide In Up</dd></div>
+                        <div><dt>Hover</dt><dd>Lift</dd></div>
+                    </dl>
+                    <code class="classes">alert alert--violet a-slide-up h-lift</code>
+                    <div class="actions">
+                        <a class="btn-dl" href="downloads/14-slide-in-up.zip" download>Download ZIP</a>
+                        <button class="act" type="button" data-act="replay">Replay</button>
+                        <button class="act" type="button" data-act="copy">Copy code</button>
+                        <a class="act" href="alerts/14-slide-in-up/index.html">Open page</a>
+                    </div>
+                </div>
+            </article>
+            <article class="item" data-name="fade in entrance animations fade in lift alert--teal a-fade h-lift" data-code="&lt;div class=&quot;alert alert--teal a-fade h-lift&quot; role=&quot;alert&quot;&gt;
+    &lt;span class=&quot;alert__icon&quot;&gt;&lt;svg viewBox=&quot;0 0 24 24&quot; fill=&quot;none&quot; stroke=&quot;currentColor&quot; stroke-width=&quot;2&quot; stroke-linecap=&quot;round&quot; stroke-linejoin=&quot;round&quot; aria-hidden=&quot;true&quot;&gt;&lt;path d=&quot;M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z&quot;/&gt;&lt;path d=&quot;m9 12 2 2 4-4&quot;/&gt;&lt;/svg&gt;&lt;/span&gt;
+    &lt;div class=&quot;alert__body&quot;&gt;
+        &lt;strong class=&quot;alert__title&quot;&gt;Fade In&lt;/strong&gt;
+        &lt;p class=&quot;alert__text&quot;&gt;This alert fades in smoothly.&lt;/p&gt;
+    &lt;/div&gt;
+    &lt;button class=&quot;alert__close&quot; type=&quot;button&quot; aria-label=&quot;Dismiss&quot; onclick=&quot;this.parentElement.hidden = true&quot;&gt;&amp;times;&lt;/button&gt;
+&lt;/div&gt;">
+                <div class="stage" style="background: #ffffff">
+                    <div class="alert alert--teal a-fade h-lift" role="alert">
+                        <span class="alert__icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/><path d="m9 12 2 2 4-4"/></svg></span>
+                        <div class="alert__body">
+                            <strong class="alert__title">Fade In</strong>
+                            <p class="alert__text">This alert fades in smoothly.</p>
+                        </div>
+                        <button class="alert__close" type="button" aria-label="Dismiss" onclick="this.parentElement.hidden = true">&times;</button>
+                    </div>
+                </div>
+                <div class="info">
+                    <h3><span class="num">15</span>Fade In</h3>
+                    <dl class="facts">
+                        <div><dt>Enters</dt><dd>Fade In</dd></div>
+                        <div><dt>Hover</dt><dd>Lift</dd></div>
+                    </dl>
+                    <code class="classes">alert alert--teal a-fade h-lift</code>
+                    <div class="actions">
+                        <a class="btn-dl" href="downloads/15-fade-in.zip" download>Download ZIP</a>
+                        <button class="act" type="button" data-act="replay">Replay</button>
+                        <button class="act" type="button" data-act="copy">Copy code</button>
+                        <a class="act" href="alerts/15-fade-in/index.html">Open page</a>
+                    </div>
+                </div>
+            </article>
+            <article class="item" data-name="zoom in entrance animations zoom in lift alert--rose a-zoom h-lift" data-code="&lt;div class=&quot;alert alert--rose a-zoom h-lift&quot; role=&quot;alert&quot;&gt;
+    &lt;span class=&quot;alert__icon&quot;&gt;&lt;svg viewBox=&quot;0 0 24 24&quot; fill=&quot;none&quot; stroke=&quot;currentColor&quot; stroke-width=&quot;2&quot; stroke-linecap=&quot;round&quot; stroke-linejoin=&quot;round&quot; aria-hidden=&quot;true&quot;&gt;&lt;path d=&quot;M20.8 4.6a5.5 5.5 0 0 0-7.8 0L12 5.7l-1-1.1a5.5 5.5 0 0 0-7.8 7.8l1 1.1L12 21l7.8-7.5 1-1.1a5.5 5.5 0 0 0 0-7.8z&quot;/&gt;&lt;/svg&gt;&lt;/span&gt;
+    &lt;div class=&quot;alert__body&quot;&gt;
+        &lt;strong class=&quot;alert__title&quot;&gt;Zoom In&lt;/strong&gt;
+        &lt;p class=&quot;alert__text&quot;&gt;This alert zooms in from a smaller size.&lt;/p&gt;
+    &lt;/div&gt;
+    &lt;button class=&quot;alert__close&quot; type=&quot;button&quot; aria-label=&quot;Dismiss&quot; onclick=&quot;this.parentElement.hidden = true&quot;&gt;&amp;times;&lt;/button&gt;
+&lt;/div&gt;">
+                <div class="stage" style="background: #ffffff">
+                    <div class="alert alert--rose a-zoom h-lift" role="alert">
+                        <span class="alert__icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20.8 4.6a5.5 5.5 0 0 0-7.8 0L12 5.7l-1-1.1a5.5 5.5 0 0 0-7.8 7.8l1 1.1L12 21l7.8-7.5 1-1.1a5.5 5.5 0 0 0 0-7.8z"/></svg></span>
+                        <div class="alert__body">
+                            <strong class="alert__title">Zoom In</strong>
+                            <p class="alert__text">This alert zooms in from a smaller size.</p>
+                        </div>
+                        <button class="alert__close" type="button" aria-label="Dismiss" onclick="this.parentElement.hidden = true">&times;</button>
+                    </div>
+                </div>
+                <div class="info">
+                    <h3><span class="num">16</span>Zoom In</h3>
+                    <dl class="facts">
+                        <div><dt>Enters</dt><dd>Zoom In</dd></div>
+                        <div><dt>Hover</dt><dd>Lift</dd></div>
+                    </dl>
+                    <code class="classes">alert alert--rose a-zoom h-lift</code>
+                    <div class="actions">
+                        <a class="btn-dl" href="downloads/16-zoom-in.zip" download>Download ZIP</a>
+                        <button class="act" type="button" data-act="replay">Replay</button>
+                        <button class="act" type="button" data-act="copy">Copy code</button>
+                        <a class="act" href="alerts/16-zoom-in/index.html">Open page</a>
+                    </div>
+                </div>
+            </article>
+            <article class="item" data-name="bounce in entrance animations bounce in lift alert--orange a-bounce h-lift" data-code="&lt;div class=&quot;alert alert--orange a-bounce h-lift&quot; role=&quot;alert&quot;&gt;
+    &lt;span class=&quot;alert__icon&quot;&gt;&lt;svg viewBox=&quot;0 0 24 24&quot; fill=&quot;none&quot; stroke=&quot;currentColor&quot; stroke-width=&quot;2&quot; stroke-linecap=&quot;round&quot; stroke-linejoin=&quot;round&quot; aria-hidden=&quot;true&quot;&gt;&lt;path d=&quot;M13 2 3 14h9l-1 8 10-12h-9z&quot;/&gt;&lt;/svg&gt;&lt;/span&gt;
+    &lt;div class=&quot;alert__body&quot;&gt;
+        &lt;strong class=&quot;alert__title&quot;&gt;Bounce In&lt;/strong&gt;
+        &lt;p class=&quot;alert__text&quot;&gt;This alert bounces into place.&lt;/p&gt;
+    &lt;/div&gt;
+    &lt;button class=&quot;alert__close&quot; type=&quot;button&quot; aria-label=&quot;Dismiss&quot; onclick=&quot;this.parentElement.hidden = true&quot;&gt;&amp;times;&lt;/button&gt;
+&lt;/div&gt;">
+                <div class="stage" style="background: #ffffff">
+                    <div class="alert alert--orange a-bounce h-lift" role="alert">
+                        <span class="alert__icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M13 2 3 14h9l-1 8 10-12h-9z"/></svg></span>
+                        <div class="alert__body">
+                            <strong class="alert__title">Bounce In</strong>
+                            <p class="alert__text">This alert bounces into place.</p>
+                        </div>
+                        <button class="alert__close" type="button" aria-label="Dismiss" onclick="this.parentElement.hidden = true">&times;</button>
+                    </div>
+                </div>
+                <div class="info">
+                    <h3><span class="num">17</span>Bounce In</h3>
+                    <dl class="facts">
+                        <div><dt>Enters</dt><dd>Bounce In</dd></div>
+                        <div><dt>Hover</dt><dd>Lift</dd></div>
+                    </dl>
+                    <code class="classes">alert alert--orange a-bounce h-lift</code>
+                    <div class="actions">
+                        <a class="btn-dl" href="downloads/17-bounce-in.zip" download>Download ZIP</a>
+                        <button class="act" type="button" data-act="replay">Replay</button>
+                        <button class="act" type="button" data-act="copy">Copy code</button>
+                        <a class="act" href="alerts/17-bounce-in/index.html">Open page</a>
+                    </div>
+                </div>
+            </article>
+            <article class="item" data-name="flip in entrance animations flip in lift alert--info a-flip h-lift" data-code="&lt;div class=&quot;alert alert--info a-flip h-lift&quot; role=&quot;alert&quot;&gt;
+    &lt;span class=&quot;alert__icon&quot;&gt;&lt;svg viewBox=&quot;0 0 24 24&quot; fill=&quot;none&quot; stroke=&quot;currentColor&quot; stroke-width=&quot;2&quot; stroke-linecap=&quot;round&quot; stroke-linejoin=&quot;round&quot; aria-hidden=&quot;true&quot;&gt;&lt;path d=&quot;M3 12a9 9 0 0 1 15-6.7L21 8&quot;/&gt;&lt;path d=&quot;M21 3v5h-5M21 12a9 9 0 0 1-15 6.7L3 16&quot;/&gt;&lt;path d=&quot;M8 16H3v5&quot;/&gt;&lt;/svg&gt;&lt;/span&gt;
+    &lt;div class=&quot;alert__body&quot;&gt;
+        &lt;strong class=&quot;alert__title&quot;&gt;Flip In&lt;/strong&gt;
+        &lt;p class=&quot;alert__text&quot;&gt;This alert flips down from the top edge.&lt;/p&gt;
+    &lt;/div&gt;
+    &lt;button class=&quot;alert__close&quot; type=&quot;button&quot; aria-label=&quot;Dismiss&quot; onclick=&quot;this.parentElement.hidden = true&quot;&gt;&amp;times;&lt;/button&gt;
+&lt;/div&gt;">
+                <div class="stage" style="background: #ffffff">
+                    <div class="alert alert--info a-flip h-lift" role="alert">
+                        <span class="alert__icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 12a9 9 0 0 1 15-6.7L21 8"/><path d="M21 3v5h-5M21 12a9 9 0 0 1-15 6.7L3 16"/><path d="M8 16H3v5"/></svg></span>
+                        <div class="alert__body">
+                            <strong class="alert__title">Flip In</strong>
+                            <p class="alert__text">This alert flips down from the top edge.</p>
+                        </div>
+                        <button class="alert__close" type="button" aria-label="Dismiss" onclick="this.parentElement.hidden = true">&times;</button>
+                    </div>
+                </div>
+                <div class="info">
+                    <h3><span class="num">18</span>Flip In</h3>
+                    <dl class="facts">
+                        <div><dt>Enters</dt><dd>Flip In</dd></div>
+                        <div><dt>Hover</dt><dd>Lift</dd></div>
+                    </dl>
+                    <code class="classes">alert alert--info a-flip h-lift</code>
+                    <div class="actions">
+                        <a class="btn-dl" href="downloads/18-flip-in.zip" download>Download ZIP</a>
+                        <button class="act" type="button" data-act="replay">Replay</button>
+                        <button class="act" type="button" data-act="copy">Copy code</button>
+                        <a class="act" href="alerts/18-flip-in/index.html">Open page</a>
+                    </div>
+                </div>
+            </article>
+            <article class="item" data-name="shake entrance animations shake lift alert--error a-shake h-lift" data-code="&lt;div class=&quot;alert alert--error a-shake h-lift&quot; role=&quot;alert&quot;&gt;
+    &lt;span class=&quot;alert__icon&quot;&gt;&lt;svg viewBox=&quot;0 0 24 24&quot; fill=&quot;none&quot; stroke=&quot;currentColor&quot; stroke-width=&quot;2&quot; stroke-linecap=&quot;round&quot; stroke-linejoin=&quot;round&quot; aria-hidden=&quot;true&quot;&gt;&lt;circle cx=&quot;12&quot; cy=&quot;12&quot; r=&quot;10&quot;/&gt;&lt;path d=&quot;m15 9-6 6M9 9l6 6&quot;/&gt;&lt;/svg&gt;&lt;/span&gt;
+    &lt;div class=&quot;alert__body&quot;&gt;
+        &lt;strong class=&quot;alert__title&quot;&gt;Shake&lt;/strong&gt;
+        &lt;p class=&quot;alert__text&quot;&gt;Shakes once to draw attention to an error.&lt;/p&gt;
+    &lt;/div&gt;
+    &lt;button class=&quot;alert__close&quot; type=&quot;button&quot; aria-label=&quot;Dismiss&quot; onclick=&quot;this.parentElement.hidden = true&quot;&gt;&amp;times;&lt;/button&gt;
+&lt;/div&gt;">
+                <div class="stage" style="background: #ffffff">
+                    <div class="alert alert--error a-shake h-lift" role="alert">
+                        <span class="alert__icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><path d="m15 9-6 6M9 9l6 6"/></svg></span>
+                        <div class="alert__body">
+                            <strong class="alert__title">Shake</strong>
+                            <p class="alert__text">Shakes once to draw attention to an error.</p>
+                        </div>
+                        <button class="alert__close" type="button" aria-label="Dismiss" onclick="this.parentElement.hidden = true">&times;</button>
+                    </div>
+                </div>
+                <div class="info">
+                    <h3><span class="num">19</span>Shake</h3>
+                    <dl class="facts">
+                        <div><dt>Enters</dt><dd>Shake</dd></div>
+                        <div><dt>Hover</dt><dd>Lift</dd></div>
+                    </dl>
+                    <code class="classes">alert alert--error a-shake h-lift</code>
+                    <div class="actions">
+                        <a class="btn-dl" href="downloads/19-shake.zip" download>Download ZIP</a>
+                        <button class="act" type="button" data-act="replay">Replay</button>
+                        <button class="act" type="button" data-act="copy">Copy code</button>
+                        <a class="act" href="alerts/19-shake/index.html">Open page</a>
+                    </div>
+                </div>
+            </article>
+            <article class="item" data-name="pulse ring entrance animations pulse ring lift alert--warning a-pulse h-lift" data-code="&lt;div class=&quot;alert alert--warning a-pulse h-lift&quot; role=&quot;alert&quot;&gt;
+    &lt;span class=&quot;alert__icon&quot;&gt;&lt;svg viewBox=&quot;0 0 24 24&quot; fill=&quot;none&quot; stroke=&quot;currentColor&quot; stroke-width=&quot;2&quot; stroke-linecap=&quot;round&quot; stroke-linejoin=&quot;round&quot; aria-hidden=&quot;true&quot;&gt;&lt;path d=&quot;M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9&quot;/&gt;&lt;path d=&quot;M10.3 21a1.9 1.9 0 0 0 3.4 0&quot;/&gt;&lt;/svg&gt;&lt;/span&gt;
+    &lt;div class=&quot;alert__body&quot;&gt;
+        &lt;strong class=&quot;alert__title&quot;&gt;Pulse Ring&lt;/strong&gt;
+        &lt;p class=&quot;alert__text&quot;&gt;A soft ring pulses until the alert is dismissed.&lt;/p&gt;
+    &lt;/div&gt;
+    &lt;button class=&quot;alert__close&quot; type=&quot;button&quot; aria-label=&quot;Dismiss&quot; onclick=&quot;this.parentElement.hidden = true&quot;&gt;&amp;times;&lt;/button&gt;
+&lt;/div&gt;">
+                <div class="stage" style="background: #ffffff">
+                    <div class="alert alert--warning a-pulse h-lift" role="alert">
+                        <span class="alert__icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9"/><path d="M10.3 21a1.9 1.9 0 0 0 3.4 0"/></svg></span>
+                        <div class="alert__body">
+                            <strong class="alert__title">Pulse Ring</strong>
+                            <p class="alert__text">A soft ring pulses until the alert is dismissed.</p>
+                        </div>
+                        <button class="alert__close" type="button" aria-label="Dismiss" onclick="this.parentElement.hidden = true">&times;</button>
+                    </div>
+                </div>
+                <div class="info">
+                    <h3><span class="num">20</span>Pulse Ring</h3>
+                    <dl class="facts">
+                        <div><dt>Enters</dt><dd>Pulse Ring</dd></div>
+                        <div><dt>Hover</dt><dd>Lift</dd></div>
+                    </dl>
+                    <code class="classes">alert alert--warning a-pulse h-lift</code>
+                    <div class="actions">
+                        <a class="btn-dl" href="downloads/20-pulse-ring.zip" download>Download ZIP</a>
+                        <button class="act" type="button" data-act="replay">Replay</button>
+                        <button class="act" type="button" data-act="copy">Copy code</button>
+                        <a class="act" href="alerts/20-pulse-ring/index.html">Open page</a>
+                    </div>
+                </div>
+            </article>
+            </section>
+
+            <!-- Category 3: Hover Effects -->
+            <section class="group" data-cat="2" id="hover">
+                <div class="group-head">
+                    <h2>Hover Effects</h2>
+                    <p>What happens when the cursor lands on an alert.</p>
+                </div>
+            <article class="item" data-name="hover lift hover effects fade in lift alert--success a-fade h-lift" data-code="&lt;div class=&quot;alert alert--success a-fade h-lift&quot; role=&quot;alert&quot;&gt;
+    &lt;span class=&quot;alert__icon&quot;&gt;&lt;svg viewBox=&quot;0 0 24 24&quot; fill=&quot;none&quot; stroke=&quot;currentColor&quot; stroke-width=&quot;2&quot; stroke-linecap=&quot;round&quot; stroke-linejoin=&quot;round&quot; aria-hidden=&quot;true&quot;&gt;&lt;circle cx=&quot;12&quot; cy=&quot;12&quot; r=&quot;10&quot;/&gt;&lt;path d=&quot;m8.5 12.5 2.5 2.5 4.5-5&quot;/&gt;&lt;/svg&gt;&lt;/span&gt;
+    &lt;div class=&quot;alert__body&quot;&gt;
+        &lt;strong class=&quot;alert__title&quot;&gt;Hover: Lift&lt;/strong&gt;
+        &lt;p class=&quot;alert__text&quot;&gt;Move your cursor over this alert.&lt;/p&gt;
+    &lt;/div&gt;
+    &lt;button class=&quot;alert__close&quot; type=&quot;button&quot; aria-label=&quot;Dismiss&quot; onclick=&quot;this.parentElement.hidden = true&quot;&gt;&amp;times;&lt;/button&gt;
+&lt;/div&gt;">
+                <div class="stage" style="background: #ffffff">
+                    <div class="alert alert--success a-fade h-lift" role="alert">
+                        <span class="alert__icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><path d="m8.5 12.5 2.5 2.5 4.5-5"/></svg></span>
+                        <div class="alert__body">
+                            <strong class="alert__title">Hover: Lift</strong>
+                            <p class="alert__text">Move your cursor over this alert.</p>
+                        </div>
+                        <button class="alert__close" type="button" aria-label="Dismiss" onclick="this.parentElement.hidden = true">&times;</button>
+                    </div>
+                </div>
+                <div class="info">
+                    <h3><span class="num">21</span>Hover Lift</h3>
+                    <dl class="facts">
+                        <div><dt>Enters</dt><dd>Fade In</dd></div>
+                        <div><dt>Hover</dt><dd>Lift</dd></div>
+                    </dl>
+                    <code class="classes">alert alert--success a-fade h-lift</code>
+                    <div class="actions">
+                        <a class="btn-dl" href="downloads/21-hover-lift.zip" download>Download ZIP</a>
+                        <button class="act" type="button" data-act="replay">Replay</button>
+                        <button class="act" type="button" data-act="copy">Copy code</button>
+                        <a class="act" href="alerts/21-hover-lift/index.html">Open page</a>
+                    </div>
+                </div>
+            </article>
+            <article class="item" data-name="hover glow hover effects fade in glow alert--info a-fade h-glow" data-code="&lt;div class=&quot;alert alert--info a-fade h-glow&quot; role=&quot;alert&quot;&gt;
+    &lt;span class=&quot;alert__icon&quot;&gt;&lt;svg viewBox=&quot;0 0 24 24&quot; fill=&quot;none&quot; stroke=&quot;currentColor&quot; stroke-width=&quot;2&quot; stroke-linecap=&quot;round&quot; stroke-linejoin=&quot;round&quot; aria-hidden=&quot;true&quot;&gt;&lt;circle cx=&quot;12&quot; cy=&quot;12&quot; r=&quot;10&quot;/&gt;&lt;path d=&quot;M12 16v-4M12 8h.01&quot;/&gt;&lt;/svg&gt;&lt;/span&gt;
+    &lt;div class=&quot;alert__body&quot;&gt;
+        &lt;strong class=&quot;alert__title&quot;&gt;Hover: Glow&lt;/strong&gt;
+        &lt;p class=&quot;alert__text&quot;&gt;Move your cursor over this alert.&lt;/p&gt;
+    &lt;/div&gt;
+    &lt;button class=&quot;alert__close&quot; type=&quot;button&quot; aria-label=&quot;Dismiss&quot; onclick=&quot;this.parentElement.hidden = true&quot;&gt;&amp;times;&lt;/button&gt;
+&lt;/div&gt;">
+                <div class="stage" style="background: #ffffff">
+                    <div class="alert alert--info a-fade h-glow" role="alert">
+                        <span class="alert__icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><path d="M12 16v-4M12 8h.01"/></svg></span>
+                        <div class="alert__body">
+                            <strong class="alert__title">Hover: Glow</strong>
+                            <p class="alert__text">Move your cursor over this alert.</p>
+                        </div>
+                        <button class="alert__close" type="button" aria-label="Dismiss" onclick="this.parentElement.hidden = true">&times;</button>
+                    </div>
+                </div>
+                <div class="info">
+                    <h3><span class="num">22</span>Hover Glow</h3>
+                    <dl class="facts">
+                        <div><dt>Enters</dt><dd>Fade In</dd></div>
+                        <div><dt>Hover</dt><dd>Glow</dd></div>
+                    </dl>
+                    <code class="classes">alert alert--info a-fade h-glow</code>
+                    <div class="actions">
+                        <a class="btn-dl" href="downloads/22-hover-glow.zip" download>Download ZIP</a>
+                        <button class="act" type="button" data-act="replay">Replay</button>
+                        <button class="act" type="button" data-act="copy">Copy code</button>
+                        <a class="act" href="alerts/22-hover-glow/index.html">Open page</a>
+                    </div>
+                </div>
+            </article>
+            <article class="item" data-name="hover scale hover effects fade in scale up alert--violet a-fade h-scale" data-code="&lt;div class=&quot;alert alert--violet a-fade h-scale&quot; role=&quot;alert&quot;&gt;
+    &lt;span class=&quot;alert__icon&quot;&gt;&lt;svg viewBox=&quot;0 0 24 24&quot; fill=&quot;none&quot; stroke=&quot;currentColor&quot; stroke-width=&quot;2&quot; stroke-linecap=&quot;round&quot; stroke-linejoin=&quot;round&quot; aria-hidden=&quot;true&quot;&gt;&lt;path d=&quot;m12 2 2.9 6.9 7.1.6-5.4 4.7 1.7 7-6.3-3.8-6.3 3.8 1.7-7L2 9.5l7.1-.6z&quot;/&gt;&lt;/svg&gt;&lt;/span&gt;
+    &lt;div class=&quot;alert__body&quot;&gt;
+        &lt;strong class=&quot;alert__title&quot;&gt;Hover: Scale&lt;/strong&gt;
+        &lt;p class=&quot;alert__text&quot;&gt;Move your cursor over this alert.&lt;/p&gt;
+    &lt;/div&gt;
+    &lt;button class=&quot;alert__close&quot; type=&quot;button&quot; aria-label=&quot;Dismiss&quot; onclick=&quot;this.parentElement.hidden = true&quot;&gt;&amp;times;&lt;/button&gt;
+&lt;/div&gt;">
+                <div class="stage" style="background: #ffffff">
+                    <div class="alert alert--violet a-fade h-scale" role="alert">
+                        <span class="alert__icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m12 2 2.9 6.9 7.1.6-5.4 4.7 1.7 7-6.3-3.8-6.3 3.8 1.7-7L2 9.5l7.1-.6z"/></svg></span>
+                        <div class="alert__body">
+                            <strong class="alert__title">Hover: Scale</strong>
+                            <p class="alert__text">Move your cursor over this alert.</p>
+                        </div>
+                        <button class="alert__close" type="button" aria-label="Dismiss" onclick="this.parentElement.hidden = true">&times;</button>
+                    </div>
+                </div>
+                <div class="info">
+                    <h3><span class="num">23</span>Hover Scale</h3>
+                    <dl class="facts">
+                        <div><dt>Enters</dt><dd>Fade In</dd></div>
+                        <div><dt>Hover</dt><dd>Scale Up</dd></div>
+                    </dl>
+                    <code class="classes">alert alert--violet a-fade h-scale</code>
+                    <div class="actions">
+                        <a class="btn-dl" href="downloads/23-hover-scale.zip" download>Download ZIP</a>
+                        <button class="act" type="button" data-act="replay">Replay</button>
+                        <button class="act" type="button" data-act="copy">Copy code</button>
+                        <a class="act" href="alerts/23-hover-scale/index.html">Open page</a>
+                    </div>
+                </div>
+            </article>
+            <article class="item" data-name="hover fill sweep hover effects fade in color fill sweep alert--teal a-fade h-fill" data-code="&lt;div class=&quot;alert alert--teal a-fade h-fill&quot; role=&quot;alert&quot;&gt;
+    &lt;span class=&quot;alert__icon&quot;&gt;&lt;svg viewBox=&quot;0 0 24 24&quot; fill=&quot;none&quot; stroke=&quot;currentColor&quot; stroke-width=&quot;2&quot; stroke-linecap=&quot;round&quot; stroke-linejoin=&quot;round&quot; aria-hidden=&quot;true&quot;&gt;&lt;path d=&quot;M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z&quot;/&gt;&lt;path d=&quot;m9 12 2 2 4-4&quot;/&gt;&lt;/svg&gt;&lt;/span&gt;
+    &lt;div class=&quot;alert__body&quot;&gt;
+        &lt;strong class=&quot;alert__title&quot;&gt;Hover: Fill Sweep&lt;/strong&gt;
+        &lt;p class=&quot;alert__text&quot;&gt;Move your cursor over this alert.&lt;/p&gt;
+    &lt;/div&gt;
+    &lt;button class=&quot;alert__close&quot; type=&quot;button&quot; aria-label=&quot;Dismiss&quot; onclick=&quot;this.parentElement.hidden = true&quot;&gt;&amp;times;&lt;/button&gt;
+&lt;/div&gt;">
+                <div class="stage" style="background: #ffffff">
+                    <div class="alert alert--teal a-fade h-fill" role="alert">
+                        <span class="alert__icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/><path d="m9 12 2 2 4-4"/></svg></span>
+                        <div class="alert__body">
+                            <strong class="alert__title">Hover: Fill Sweep</strong>
+                            <p class="alert__text">Move your cursor over this alert.</p>
+                        </div>
+                        <button class="alert__close" type="button" aria-label="Dismiss" onclick="this.parentElement.hidden = true">&times;</button>
+                    </div>
+                </div>
+                <div class="info">
+                    <h3><span class="num">24</span>Hover Fill Sweep</h3>
+                    <dl class="facts">
+                        <div><dt>Enters</dt><dd>Fade In</dd></div>
+                        <div><dt>Hover</dt><dd>Color Fill Sweep</dd></div>
+                    </dl>
+                    <code class="classes">alert alert--teal a-fade h-fill</code>
+                    <div class="actions">
+                        <a class="btn-dl" href="downloads/24-hover-fill-sweep.zip" download>Download ZIP</a>
+                        <button class="act" type="button" data-act="replay">Replay</button>
+                        <button class="act" type="button" data-act="copy">Copy code</button>
+                        <a class="act" href="alerts/24-hover-fill-sweep/index.html">Open page</a>
+                    </div>
+                </div>
+            </article>
+            <article class="item" data-name="hover 3d tilt hover effects fade in 3d tilt alert--orange a-fade h-tilt" data-code="&lt;div class=&quot;alert alert--orange a-fade h-tilt&quot; role=&quot;alert&quot;&gt;
+    &lt;span class=&quot;alert__icon&quot;&gt;&lt;svg viewBox=&quot;0 0 24 24&quot; fill=&quot;none&quot; stroke=&quot;currentColor&quot; stroke-width=&quot;2&quot; stroke-linecap=&quot;round&quot; stroke-linejoin=&quot;round&quot; aria-hidden=&quot;true&quot;&gt;&lt;path d=&quot;M13 2 3 14h9l-1 8 10-12h-9z&quot;/&gt;&lt;/svg&gt;&lt;/span&gt;
+    &lt;div class=&quot;alert__body&quot;&gt;
+        &lt;strong class=&quot;alert__title&quot;&gt;Hover: 3D Tilt&lt;/strong&gt;
+        &lt;p class=&quot;alert__text&quot;&gt;Move your cursor over this alert.&lt;/p&gt;
+    &lt;/div&gt;
+    &lt;button class=&quot;alert__close&quot; type=&quot;button&quot; aria-label=&quot;Dismiss&quot; onclick=&quot;this.parentElement.hidden = true&quot;&gt;&amp;times;&lt;/button&gt;
+&lt;/div&gt;">
+                <div class="stage" style="background: #ffffff">
+                    <div class="alert alert--orange a-fade h-tilt" role="alert">
+                        <span class="alert__icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M13 2 3 14h9l-1 8 10-12h-9z"/></svg></span>
+                        <div class="alert__body">
+                            <strong class="alert__title">Hover: 3D Tilt</strong>
+                            <p class="alert__text">Move your cursor over this alert.</p>
+                        </div>
+                        <button class="alert__close" type="button" aria-label="Dismiss" onclick="this.parentElement.hidden = true">&times;</button>
+                    </div>
+                </div>
+                <div class="info">
+                    <h3><span class="num">25</span>Hover 3D Tilt</h3>
+                    <dl class="facts">
+                        <div><dt>Enters</dt><dd>Fade In</dd></div>
+                        <div><dt>Hover</dt><dd>3D Tilt</dd></div>
+                    </dl>
+                    <code class="classes">alert alert--orange a-fade h-tilt</code>
+                    <div class="actions">
+                        <a class="btn-dl" href="downloads/25-hover-3d-tilt.zip" download>Download ZIP</a>
+                        <button class="act" type="button" data-act="replay">Replay</button>
+                        <button class="act" type="button" data-act="copy">Copy code</button>
+                        <a class="act" href="alerts/25-hover-3d-tilt/index.html">Open page</a>
+                    </div>
+                </div>
+            </article>
+            <article class="item" data-name="hover border hover effects fade in border highlight alert--rose a-fade h-border" data-code="&lt;div class=&quot;alert alert--rose a-fade h-border&quot; role=&quot;alert&quot;&gt;
+    &lt;span class=&quot;alert__icon&quot;&gt;&lt;svg viewBox=&quot;0 0 24 24&quot; fill=&quot;none&quot; stroke=&quot;currentColor&quot; stroke-width=&quot;2&quot; stroke-linecap=&quot;round&quot; stroke-linejoin=&quot;round&quot; aria-hidden=&quot;true&quot;&gt;&lt;path d=&quot;M20.8 4.6a5.5 5.5 0 0 0-7.8 0L12 5.7l-1-1.1a5.5 5.5 0 0 0-7.8 7.8l1 1.1L12 21l7.8-7.5 1-1.1a5.5 5.5 0 0 0 0-7.8z&quot;/&gt;&lt;/svg&gt;&lt;/span&gt;
+    &lt;div class=&quot;alert__body&quot;&gt;
+        &lt;strong class=&quot;alert__title&quot;&gt;Hover: Border&lt;/strong&gt;
+        &lt;p class=&quot;alert__text&quot;&gt;Move your cursor over this alert.&lt;/p&gt;
+    &lt;/div&gt;
+    &lt;button class=&quot;alert__close&quot; type=&quot;button&quot; aria-label=&quot;Dismiss&quot; onclick=&quot;this.parentElement.hidden = true&quot;&gt;&amp;times;&lt;/button&gt;
+&lt;/div&gt;">
+                <div class="stage" style="background: #ffffff">
+                    <div class="alert alert--rose a-fade h-border" role="alert">
+                        <span class="alert__icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20.8 4.6a5.5 5.5 0 0 0-7.8 0L12 5.7l-1-1.1a5.5 5.5 0 0 0-7.8 7.8l1 1.1L12 21l7.8-7.5 1-1.1a5.5 5.5 0 0 0 0-7.8z"/></svg></span>
+                        <div class="alert__body">
+                            <strong class="alert__title">Hover: Border</strong>
+                            <p class="alert__text">Move your cursor over this alert.</p>
+                        </div>
+                        <button class="alert__close" type="button" aria-label="Dismiss" onclick="this.parentElement.hidden = true">&times;</button>
+                    </div>
+                </div>
+                <div class="info">
+                    <h3><span class="num">26</span>Hover Border</h3>
+                    <dl class="facts">
+                        <div><dt>Enters</dt><dd>Fade In</dd></div>
+                        <div><dt>Hover</dt><dd>Border Highlight</dd></div>
+                    </dl>
+                    <code class="classes">alert alert--rose a-fade h-border</code>
+                    <div class="actions">
+                        <a class="btn-dl" href="downloads/26-hover-border.zip" download>Download ZIP</a>
+                        <button class="act" type="button" data-act="replay">Replay</button>
+                        <button class="act" type="button" data-act="copy">Copy code</button>
+                        <a class="act" href="alerts/26-hover-border/index.html">Open page</a>
+                    </div>
+                </div>
+            </article>
+            <article class="item" data-name="hover icon spin hover effects fade in icon spin alert--warning a-fade h-icon-spin" data-code="&lt;div class=&quot;alert alert--warning a-fade h-icon-spin&quot; role=&quot;alert&quot;&gt;
+    &lt;span class=&quot;alert__icon&quot;&gt;&lt;svg viewBox=&quot;0 0 24 24&quot; fill=&quot;none&quot; stroke=&quot;currentColor&quot; stroke-width=&quot;2&quot; stroke-linecap=&quot;round&quot; stroke-linejoin=&quot;round&quot; aria-hidden=&quot;true&quot;&gt;&lt;path d=&quot;M3 12a9 9 0 0 1 15-6.7L21 8&quot;/&gt;&lt;path d=&quot;M21 3v5h-5M21 12a9 9 0 0 1-15 6.7L3 16&quot;/&gt;&lt;path d=&quot;M8 16H3v5&quot;/&gt;&lt;/svg&gt;&lt;/span&gt;
+    &lt;div class=&quot;alert__body&quot;&gt;
+        &lt;strong class=&quot;alert__title&quot;&gt;Hover: Icon Spin&lt;/strong&gt;
+        &lt;p class=&quot;alert__text&quot;&gt;Move your cursor over this alert.&lt;/p&gt;
+    &lt;/div&gt;
+    &lt;button class=&quot;alert__close&quot; type=&quot;button&quot; aria-label=&quot;Dismiss&quot; onclick=&quot;this.parentElement.hidden = true&quot;&gt;&amp;times;&lt;/button&gt;
+&lt;/div&gt;">
+                <div class="stage" style="background: #ffffff">
+                    <div class="alert alert--warning a-fade h-icon-spin" role="alert">
+                        <span class="alert__icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 12a9 9 0 0 1 15-6.7L21 8"/><path d="M21 3v5h-5M21 12a9 9 0 0 1-15 6.7L3 16"/><path d="M8 16H3v5"/></svg></span>
+                        <div class="alert__body">
+                            <strong class="alert__title">Hover: Icon Spin</strong>
+                            <p class="alert__text">Move your cursor over this alert.</p>
+                        </div>
+                        <button class="alert__close" type="button" aria-label="Dismiss" onclick="this.parentElement.hidden = true">&times;</button>
+                    </div>
+                </div>
+                <div class="info">
+                    <h3><span class="num">27</span>Hover Icon Spin</h3>
+                    <dl class="facts">
+                        <div><dt>Enters</dt><dd>Fade In</dd></div>
+                        <div><dt>Hover</dt><dd>Icon Spin</dd></div>
+                    </dl>
+                    <code class="classes">alert alert--warning a-fade h-icon-spin</code>
+                    <div class="actions">
+                        <a class="btn-dl" href="downloads/27-hover-icon-spin.zip" download>Download ZIP</a>
+                        <button class="act" type="button" data-act="replay">Replay</button>
+                        <button class="act" type="button" data-act="copy">Copy code</button>
+                        <a class="act" href="alerts/27-hover-icon-spin/index.html">Open page</a>
+                    </div>
+                </div>
+            </article>
+            <article class="item" data-name="hover shine hover effects fade in shine sweep alert--neutral a-fade h-shine" data-code="&lt;div class=&quot;alert alert--neutral a-fade h-shine&quot; role=&quot;alert&quot;&gt;
+    &lt;span class=&quot;alert__icon&quot;&gt;&lt;svg viewBox=&quot;0 0 24 24&quot; fill=&quot;none&quot; stroke=&quot;currentColor&quot; stroke-width=&quot;2&quot; stroke-linecap=&quot;round&quot; stroke-linejoin=&quot;round&quot; aria-hidden=&quot;true&quot;&gt;&lt;path d=&quot;M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9&quot;/&gt;&lt;path d=&quot;M10.3 21a1.9 1.9 0 0 0 3.4 0&quot;/&gt;&lt;/svg&gt;&lt;/span&gt;
+    &lt;div class=&quot;alert__body&quot;&gt;
+        &lt;strong class=&quot;alert__title&quot;&gt;Hover: Shine&lt;/strong&gt;
+        &lt;p class=&quot;alert__text&quot;&gt;Move your cursor over this alert.&lt;/p&gt;
+    &lt;/div&gt;
+    &lt;button class=&quot;alert__close&quot; type=&quot;button&quot; aria-label=&quot;Dismiss&quot; onclick=&quot;this.parentElement.hidden = true&quot;&gt;&amp;times;&lt;/button&gt;
+&lt;/div&gt;">
+                <div class="stage" style="background: #ffffff">
+                    <div class="alert alert--neutral a-fade h-shine" role="alert">
+                        <span class="alert__icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9"/><path d="M10.3 21a1.9 1.9 0 0 0 3.4 0"/></svg></span>
+                        <div class="alert__body">
+                            <strong class="alert__title">Hover: Shine</strong>
+                            <p class="alert__text">Move your cursor over this alert.</p>
+                        </div>
+                        <button class="alert__close" type="button" aria-label="Dismiss" onclick="this.parentElement.hidden = true">&times;</button>
+                    </div>
+                </div>
+                <div class="info">
+                    <h3><span class="num">28</span>Hover Shine</h3>
+                    <dl class="facts">
+                        <div><dt>Enters</dt><dd>Fade In</dd></div>
+                        <div><dt>Hover</dt><dd>Shine Sweep</dd></div>
+                    </dl>
+                    <code class="classes">alert alert--neutral a-fade h-shine</code>
+                    <div class="actions">
+                        <a class="btn-dl" href="downloads/28-hover-shine.zip" download>Download ZIP</a>
+                        <button class="act" type="button" data-act="replay">Replay</button>
+                        <button class="act" type="button" data-act="copy">Copy code</button>
+                        <a class="act" href="alerts/28-hover-shine/index.html">Open page</a>
+                    </div>
+                </div>
+            </article>
+            <article class="item" data-name="hover close rotate hover effects fade in close rotate alert--error a-fade h-close-rotate" data-code="&lt;div class=&quot;alert alert--error a-fade h-close-rotate&quot; role=&quot;alert&quot;&gt;
+    &lt;span class=&quot;alert__icon&quot;&gt;&lt;svg viewBox=&quot;0 0 24 24&quot; fill=&quot;none&quot; stroke=&quot;currentColor&quot; stroke-width=&quot;2&quot; stroke-linecap=&quot;round&quot; stroke-linejoin=&quot;round&quot; aria-hidden=&quot;true&quot;&gt;&lt;circle cx=&quot;12&quot; cy=&quot;12&quot; r=&quot;10&quot;/&gt;&lt;path d=&quot;m15 9-6 6M9 9l6 6&quot;/&gt;&lt;/svg&gt;&lt;/span&gt;
+    &lt;div class=&quot;alert__body&quot;&gt;
+        &lt;strong class=&quot;alert__title&quot;&gt;Hover: Close Rotate&lt;/strong&gt;
+        &lt;p class=&quot;alert__text&quot;&gt;Move your cursor over this alert.&lt;/p&gt;
+    &lt;/div&gt;
+    &lt;button class=&quot;alert__close&quot; type=&quot;button&quot; aria-label=&quot;Dismiss&quot; onclick=&quot;this.parentElement.hidden = true&quot;&gt;&amp;times;&lt;/button&gt;
+&lt;/div&gt;">
+                <div class="stage" style="background: #ffffff">
+                    <div class="alert alert--error a-fade h-close-rotate" role="alert">
+                        <span class="alert__icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><path d="m15 9-6 6M9 9l6 6"/></svg></span>
+                        <div class="alert__body">
+                            <strong class="alert__title">Hover: Close Rotate</strong>
+                            <p class="alert__text">Move your cursor over this alert.</p>
+                        </div>
+                        <button class="alert__close" type="button" aria-label="Dismiss" onclick="this.parentElement.hidden = true">&times;</button>
+                    </div>
+                </div>
+                <div class="info">
+                    <h3><span class="num">29</span>Hover Close Rotate</h3>
+                    <dl class="facts">
+                        <div><dt>Enters</dt><dd>Fade In</dd></div>
+                        <div><dt>Hover</dt><dd>Close Rotate</dd></div>
+                    </dl>
+                    <code class="classes">alert alert--error a-fade h-close-rotate</code>
+                    <div class="actions">
+                        <a class="btn-dl" href="downloads/29-hover-close-rotate.zip" download>Download ZIP</a>
+                        <button class="act" type="button" data-act="replay">Replay</button>
+                        <button class="act" type="button" data-act="copy">Copy code</button>
+                        <a class="act" href="alerts/29-hover-close-rotate/index.html">Open page</a>
+                    </div>
+                </div>
+            </article>
+            <article class="item" data-name="hover tint shift hover effects fade in tint shift alert--info a-fade h-tint" data-code="&lt;div class=&quot;alert alert--info a-fade h-tint&quot; role=&quot;alert&quot;&gt;
+    &lt;span class=&quot;alert__icon&quot;&gt;&lt;svg viewBox=&quot;0 0 24 24&quot; fill=&quot;none&quot; stroke=&quot;currentColor&quot; stroke-width=&quot;2&quot; stroke-linecap=&quot;round&quot; stroke-linejoin=&quot;round&quot; aria-hidden=&quot;true&quot;&gt;&lt;path d=&quot;M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z&quot;/&gt;&lt;/svg&gt;&lt;/span&gt;
+    &lt;div class=&quot;alert__body&quot;&gt;
+        &lt;strong class=&quot;alert__title&quot;&gt;Hover: Tint Shift&lt;/strong&gt;
+        &lt;p class=&quot;alert__text&quot;&gt;Move your cursor over this alert.&lt;/p&gt;
+    &lt;/div&gt;
+    &lt;button class=&quot;alert__close&quot; type=&quot;button&quot; aria-label=&quot;Dismiss&quot; onclick=&quot;this.parentElement.hidden = true&quot;&gt;&amp;times;&lt;/button&gt;
+&lt;/div&gt;">
+                <div class="stage" style="background: #ffffff">
+                    <div class="alert alert--info a-fade h-tint" role="alert">
+                        <span class="alert__icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg></span>
+                        <div class="alert__body">
+                            <strong class="alert__title">Hover: Tint Shift</strong>
+                            <p class="alert__text">Move your cursor over this alert.</p>
+                        </div>
+                        <button class="alert__close" type="button" aria-label="Dismiss" onclick="this.parentElement.hidden = true">&times;</button>
+                    </div>
+                </div>
+                <div class="info">
+                    <h3><span class="num">30</span>Hover Tint Shift</h3>
+                    <dl class="facts">
+                        <div><dt>Enters</dt><dd>Fade In</dd></div>
+                        <div><dt>Hover</dt><dd>Tint Shift</dd></div>
+                    </dl>
+                    <code class="classes">alert alert--info a-fade h-tint</code>
+                    <div class="actions">
+                        <a class="btn-dl" href="downloads/30-hover-tint-shift.zip" download>Download ZIP</a>
+                        <button class="act" type="button" data-act="replay">Replay</button>
+                        <button class="act" type="button" data-act="copy">Copy code</button>
+                        <a class="act" href="alerts/30-hover-tint-shift/index.html">Open page</a>
+                    </div>
+                </div>
+            </article>
+            </section>
+
+            <!-- Category 4: Toasts & Notifications -->
+            <section class="group" data-cat="3" id="toasts">
+                <div class="group-head">
+                    <h2>Toasts & Notifications</h2>
+                    <p>Alerts with a job: undo, progress, updates and offline notices.</p>
+                </div>
+            <article class="item" data-name="top-right toast toasts &amp; notifications slide in left lift alert--success alert--elevated a-slide-left h-lift" data-code="&lt;div class=&quot;alert alert--success alert--elevated a-slide-left h-lift&quot; role=&quot;alert&quot;&gt;
+    &lt;span class=&quot;alert__icon&quot;&gt;&lt;svg viewBox=&quot;0 0 24 24&quot; fill=&quot;none&quot; stroke=&quot;currentColor&quot; stroke-width=&quot;2&quot; stroke-linecap=&quot;round&quot; stroke-linejoin=&quot;round&quot; aria-hidden=&quot;true&quot;&gt;&lt;circle cx=&quot;12&quot; cy=&quot;12&quot; r=&quot;10&quot;/&gt;&lt;path d=&quot;m8.5 12.5 2.5 2.5 4.5-5&quot;/&gt;&lt;/svg&gt;&lt;/span&gt;
+    &lt;div class=&quot;alert__body&quot;&gt;
+        &lt;strong class=&quot;alert__title&quot;&gt;Saved&lt;/strong&gt;
+        &lt;p class=&quot;alert__text&quot;&gt;Your profile was updated.&lt;/p&gt;
+    &lt;/div&gt;
+    &lt;button class=&quot;alert__close&quot; type=&quot;button&quot; aria-label=&quot;Dismiss&quot; onclick=&quot;this.parentElement.hidden = true&quot;&gt;&amp;times;&lt;/button&gt;
+&lt;/div&gt;">
+                <div class="stage" style="background: #eceef0">
+                    <div class="alert alert--success alert--elevated a-slide-left h-lift" role="alert">
+                        <span class="alert__icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><path d="m8.5 12.5 2.5 2.5 4.5-5"/></svg></span>
+                        <div class="alert__body">
+                            <strong class="alert__title">Saved</strong>
+                            <p class="alert__text">Your profile was updated.</p>
+                        </div>
+                        <button class="alert__close" type="button" aria-label="Dismiss" onclick="this.parentElement.hidden = true">&times;</button>
+                    </div>
+                </div>
+                <div class="info">
+                    <h3><span class="num">31</span>Top-Right Toast</h3>
+                    <dl class="facts">
+                        <div><dt>Enters</dt><dd>Slide In Left</dd></div>
+                        <div><dt>Hover</dt><dd>Lift</dd></div>
+                    </dl>
+                    <code class="classes">alert alert--success alert--elevated a-slide-left h-lift</code>
+                    <div class="actions">
+                        <a class="btn-dl" href="downloads/31-top-right-toast.zip" download>Download ZIP</a>
+                        <button class="act" type="button" data-act="replay">Replay</button>
+                        <button class="act" type="button" data-act="copy">Copy code</button>
+                        <a class="act" href="alerts/31-top-right-toast/index.html">Open page</a>
+                    </div>
+                </div>
+            </article>
+            <article class="item" data-name="bottom-left toast toasts &amp; notifications slide in up lift alert--info alert--elevated a-slide-up h-lift" data-code="&lt;div class=&quot;alert alert--info alert--elevated a-slide-up h-lift&quot; role=&quot;alert&quot;&gt;
+    &lt;span class=&quot;alert__icon&quot;&gt;&lt;svg viewBox=&quot;0 0 24 24&quot; fill=&quot;none&quot; stroke=&quot;currentColor&quot; stroke-width=&quot;2&quot; stroke-linecap=&quot;round&quot; stroke-linejoin=&quot;round&quot; aria-hidden=&quot;true&quot;&gt;&lt;circle cx=&quot;12&quot; cy=&quot;12&quot; r=&quot;10&quot;/&gt;&lt;path d=&quot;M12 16v-4M12 8h.01&quot;/&gt;&lt;/svg&gt;&lt;/span&gt;
+    &lt;div class=&quot;alert__body&quot;&gt;
+        &lt;strong class=&quot;alert__title&quot;&gt;Link copied&lt;/strong&gt;
+        &lt;p class=&quot;alert__text&quot;&gt;Paste it anywhere to share.&lt;/p&gt;
+    &lt;/div&gt;
+    &lt;button class=&quot;alert__close&quot; type=&quot;button&quot; aria-label=&quot;Dismiss&quot; onclick=&quot;this.parentElement.hidden = true&quot;&gt;&amp;times;&lt;/button&gt;
+&lt;/div&gt;">
+                <div class="stage" style="background: #eceef0">
+                    <div class="alert alert--info alert--elevated a-slide-up h-lift" role="alert">
+                        <span class="alert__icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><path d="M12 16v-4M12 8h.01"/></svg></span>
+                        <div class="alert__body">
+                            <strong class="alert__title">Link copied</strong>
+                            <p class="alert__text">Paste it anywhere to share.</p>
+                        </div>
+                        <button class="alert__close" type="button" aria-label="Dismiss" onclick="this.parentElement.hidden = true">&times;</button>
+                    </div>
+                </div>
+                <div class="info">
+                    <h3><span class="num">32</span>Bottom-Left Toast</h3>
+                    <dl class="facts">
+                        <div><dt>Enters</dt><dd>Slide In Up</dd></div>
+                        <div><dt>Hover</dt><dd>Lift</dd></div>
+                    </dl>
+                    <code class="classes">alert alert--info alert--elevated a-slide-up h-lift</code>
+                    <div class="actions">
+                        <a class="btn-dl" href="downloads/32-bottom-left-toast.zip" download>Download ZIP</a>
+                        <button class="act" type="button" data-act="replay">Replay</button>
+                        <button class="act" type="button" data-act="copy">Copy code</button>
+                        <a class="act" href="alerts/32-bottom-left-toast/index.html">Open page</a>
+                    </div>
+                </div>
+            </article>
+            <article class="item" data-name="timer toast toasts &amp; notifications slide in right none alert--violet alert--elevated a-slide-right has-progress" data-code="&lt;div class=&quot;alert alert--violet alert--elevated a-slide-right has-progress&quot; role=&quot;alert&quot;&gt;
+    &lt;span class=&quot;alert__icon&quot;&gt;&lt;svg viewBox=&quot;0 0 24 24&quot; fill=&quot;none&quot; stroke=&quot;currentColor&quot; stroke-width=&quot;2&quot; stroke-linecap=&quot;round&quot; stroke-linejoin=&quot;round&quot; aria-hidden=&quot;true&quot;&gt;&lt;path d=&quot;M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9&quot;/&gt;&lt;path d=&quot;M10.3 21a1.9 1.9 0 0 0 3.4 0&quot;/&gt;&lt;/svg&gt;&lt;/span&gt;
+    &lt;div class=&quot;alert__body&quot;&gt;
+        &lt;strong class=&quot;alert__title&quot;&gt;Reminder set&lt;/strong&gt;
+        &lt;p class=&quot;alert__text&quot;&gt;We&#x27;ll remind you in 5 minutes.&lt;/p&gt;
+    &lt;/div&gt;
+    &lt;button class=&quot;alert__close&quot; type=&quot;button&quot; aria-label=&quot;Dismiss&quot; onclick=&quot;this.parentElement.hidden = true&quot;&gt;&amp;times;&lt;/button&gt;
+    &lt;span class=&quot;alert__progress&quot;&gt;&lt;/span&gt;
+&lt;/div&gt;">
+                <div class="stage" style="background: #eceef0">
+                    <div class="alert alert--violet alert--elevated a-slide-right has-progress" role="alert">
+                        <span class="alert__icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9"/><path d="M10.3 21a1.9 1.9 0 0 0 3.4 0"/></svg></span>
+                        <div class="alert__body">
+                            <strong class="alert__title">Reminder set</strong>
+                            <p class="alert__text">We'll remind you in 5 minutes.</p>
+                        </div>
+                        <button class="alert__close" type="button" aria-label="Dismiss" onclick="this.parentElement.hidden = true">&times;</button>
+                        <span class="alert__progress"></span>
+                    </div>
+                </div>
+                <div class="info">
+                    <h3><span class="num">33</span>Timer Toast</h3>
+                    <dl class="facts">
+                        <div><dt>Enters</dt><dd>Slide In Right</dd></div>
+                        <div><dt>Hover</dt><dd>none</dd></div>
+                    </dl>
+                    <code class="classes">alert alert--violet alert--elevated a-slide-right has-progress</code>
+                    <div class="actions">
+                        <a class="btn-dl" href="downloads/33-timer-toast.zip" download>Download ZIP</a>
+                        <button class="act" type="button" data-act="replay">Replay</button>
+                        <button class="act" type="button" data-act="copy">Copy code</button>
+                        <a class="act" href="alerts/33-timer-toast/index.html">Open page</a>
+                    </div>
+                </div>
+            </article>
+            <article class="item" data-name="message toast toasts &amp; notifications slide in down lift alert--info alert--elevated a-slide-down h-lift" data-code="&lt;div class=&quot;alert alert--info alert--elevated a-slide-down h-lift&quot; role=&quot;alert&quot;&gt;
+    &lt;span class=&quot;alert__avatar&quot;&gt;&lt;svg viewBox=&quot;0 0 24 24&quot; fill=&quot;none&quot; stroke=&quot;currentColor&quot; stroke-width=&quot;2&quot; stroke-linecap=&quot;round&quot; stroke-linejoin=&quot;round&quot; aria-hidden=&quot;true&quot;&gt;&lt;circle cx=&quot;12&quot; cy=&quot;8&quot; r=&quot;4&quot;/&gt;&lt;path d=&quot;M4 21a8 8 0 0 1 16 0&quot;/&gt;&lt;/svg&gt;&lt;/span&gt;
+    &lt;div class=&quot;alert__body&quot;&gt;
+        &lt;strong class=&quot;alert__title&quot;&gt;New message&lt;/strong&gt;
+        &lt;p class=&quot;alert__text&quot;&gt;Your team replied in the design thread.&lt;/p&gt;
+    &lt;/div&gt;
+    &lt;button class=&quot;alert__close&quot; type=&quot;button&quot; aria-label=&quot;Dismiss&quot; onclick=&quot;this.parentElement.hidden = true&quot;&gt;&amp;times;&lt;/button&gt;
+&lt;/div&gt;">
+                <div class="stage" style="background: #eceef0">
+                    <div class="alert alert--info alert--elevated a-slide-down h-lift" role="alert">
+                        <span class="alert__avatar"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/></svg></span>
+                        <div class="alert__body">
+                            <strong class="alert__title">New message</strong>
+                            <p class="alert__text">Your team replied in the design thread.</p>
+                        </div>
+                        <button class="alert__close" type="button" aria-label="Dismiss" onclick="this.parentElement.hidden = true">&times;</button>
+                    </div>
+                </div>
+                <div class="info">
+                    <h3><span class="num">34</span>Message Toast</h3>
+                    <dl class="facts">
+                        <div><dt>Enters</dt><dd>Slide In Down</dd></div>
+                        <div><dt>Hover</dt><dd>Lift</dd></div>
+                    </dl>
+                    <code class="classes">alert alert--info alert--elevated a-slide-down h-lift</code>
+                    <div class="actions">
+                        <a class="btn-dl" href="downloads/34-message-toast.zip" download>Download ZIP</a>
+                        <button class="act" type="button" data-act="replay">Replay</button>
+                        <button class="act" type="button" data-act="copy">Copy code</button>
+                        <a class="act" href="alerts/34-message-toast/index.html">Open page</a>
+                    </div>
+                </div>
+            </article>
+            <article class="item" data-name="undo toast toasts &amp; notifications fade in none alert--neutral alert--elevated a-fade" data-code="&lt;div class=&quot;alert alert--neutral alert--elevated a-fade&quot; role=&quot;alert&quot;&gt;
+    &lt;span class=&quot;alert__icon&quot;&gt;&lt;svg viewBox=&quot;0 0 24 24&quot; fill=&quot;none&quot; stroke=&quot;currentColor&quot; stroke-width=&quot;2&quot; stroke-linecap=&quot;round&quot; stroke-linejoin=&quot;round&quot; aria-hidden=&quot;true&quot;&gt;&lt;path d=&quot;M3 6h18M8 6V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2m3 0-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6&quot;/&gt;&lt;/svg&gt;&lt;/span&gt;
+    &lt;div class=&quot;alert__body&quot;&gt;
+        &lt;strong class=&quot;alert__title&quot;&gt;Message deleted&lt;/strong&gt;
+        &lt;p class=&quot;alert__text&quot;&gt;The conversation was moved to trash.&lt;/p&gt;
+        &lt;div class=&quot;alert__actions&quot;&gt;
+            &lt;button class=&quot;alert__btn alert__btn--fill&quot; type=&quot;button&quot;&gt;Undo&lt;/button&gt;
+            &lt;button class=&quot;alert__btn&quot; type=&quot;button&quot;&gt;Dismiss&lt;/button&gt;
+        &lt;/div&gt;
+    &lt;/div&gt;
+    &lt;button class=&quot;alert__close&quot; type=&quot;button&quot; aria-label=&quot;Dismiss&quot; onclick=&quot;this.parentElement.hidden = true&quot;&gt;&amp;times;&lt;/button&gt;
+&lt;/div&gt;">
+                <div class="stage" style="background: #eceef0">
+                    <div class="alert alert--neutral alert--elevated a-fade" role="alert">
+                        <span class="alert__icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 6h18M8 6V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2m3 0-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6"/></svg></span>
+                        <div class="alert__body">
+                            <strong class="alert__title">Message deleted</strong>
+                            <p class="alert__text">The conversation was moved to trash.</p>
+                            <div class="alert__actions">
+                                <button class="alert__btn alert__btn--fill" type="button">Undo</button>
+                                <button class="alert__btn" type="button">Dismiss</button>
+                            </div>
+                        </div>
+                        <button class="alert__close" type="button" aria-label="Dismiss" onclick="this.parentElement.hidden = true">&times;</button>
+                    </div>
+                </div>
+                <div class="info">
+                    <h3><span class="num">35</span>Undo Toast</h3>
+                    <dl class="facts">
+                        <div><dt>Enters</dt><dd>Fade In</dd></div>
+                        <div><dt>Hover</dt><dd>none</dd></div>
+                    </dl>
+                    <code class="classes">alert alert--neutral alert--elevated a-fade</code>
+                    <div class="actions">
+                        <a class="btn-dl" href="downloads/35-undo-toast.zip" download>Download ZIP</a>
+                        <button class="act" type="button" data-act="replay">Replay</button>
+                        <button class="act" type="button" data-act="copy">Copy code</button>
+                        <a class="act" href="alerts/35-undo-toast/index.html">Open page</a>
+                    </div>
+                </div>
+            </article>
+            <article class="item" data-name="upload progress toasts &amp; notifications fade in none alert--teal a-fade" data-code="&lt;div class=&quot;alert alert--teal a-fade&quot; role=&quot;alert&quot;&gt;
+    &lt;span class=&quot;alert__icon&quot;&gt;&lt;svg viewBox=&quot;0 0 24 24&quot; fill=&quot;none&quot; stroke=&quot;currentColor&quot; stroke-width=&quot;2&quot; stroke-linecap=&quot;round&quot; stroke-linejoin=&quot;round&quot; aria-hidden=&quot;true&quot;&gt;&lt;path d=&quot;M12 15V3m0 0L8 7m4-4 4 4&quot;/&gt;&lt;path d=&quot;M4 17v2a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-2&quot;/&gt;&lt;/svg&gt;&lt;/span&gt;
+    &lt;div class=&quot;alert__body&quot;&gt;
+        &lt;strong class=&quot;alert__title&quot;&gt;Uploading photo.jpg&lt;/strong&gt;
+        &lt;p class=&quot;alert__text&quot;&gt;3 of 5 files done.&lt;/p&gt;
+        &lt;div class=&quot;alert__bar&quot;&gt;&lt;span&gt;&lt;/span&gt;&lt;/div&gt;
+    &lt;/div&gt;
+    &lt;button class=&quot;alert__close&quot; type=&quot;button&quot; aria-label=&quot;Dismiss&quot; onclick=&quot;this.parentElement.hidden = true&quot;&gt;&amp;times;&lt;/button&gt;
+&lt;/div&gt;">
+                <div class="stage" style="background: #ffffff">
+                    <div class="alert alert--teal a-fade" role="alert">
+                        <span class="alert__icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 15V3m0 0L8 7m4-4 4 4"/><path d="M4 17v2a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-2"/></svg></span>
+                        <div class="alert__body">
+                            <strong class="alert__title">Uploading photo.jpg</strong>
+                            <p class="alert__text">3 of 5 files done.</p>
+                            <div class="alert__bar"><span></span></div>
+                        </div>
+                        <button class="alert__close" type="button" aria-label="Dismiss" onclick="this.parentElement.hidden = true">&times;</button>
+                    </div>
+                </div>
+                <div class="info">
+                    <h3><span class="num">36</span>Upload Progress</h3>
+                    <dl class="facts">
+                        <div><dt>Enters</dt><dd>Fade In</dd></div>
+                        <div><dt>Hover</dt><dd>none</dd></div>
+                    </dl>
+                    <code class="classes">alert alert--teal a-fade</code>
+                    <div class="actions">
+                        <a class="btn-dl" href="downloads/36-upload-progress.zip" download>Download ZIP</a>
+                        <button class="act" type="button" data-act="replay">Replay</button>
+                        <button class="act" type="button" data-act="copy">Copy code</button>
+                        <a class="act" href="alerts/36-upload-progress/index.html">Open page</a>
+                    </div>
+                </div>
+            </article>
+            <article class="item" data-name="notification badge toasts &amp; notifications bounce in none alert--rose a-bounce" data-code="&lt;div class=&quot;alert alert--rose a-bounce&quot; role=&quot;alert&quot;&gt;
+    &lt;span class=&quot;alert__icon&quot;&gt;&lt;svg viewBox=&quot;0 0 24 24&quot; fill=&quot;none&quot; stroke=&quot;currentColor&quot; stroke-width=&quot;2&quot; stroke-linecap=&quot;round&quot; stroke-linejoin=&quot;round&quot; aria-hidden=&quot;true&quot;&gt;&lt;path d=&quot;M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9&quot;/&gt;&lt;path d=&quot;M10.3 21a1.9 1.9 0 0 0 3.4 0&quot;/&gt;&lt;/svg&gt;&lt;span class=&quot;alert__badge&quot;&gt;3&lt;/span&gt;&lt;/span&gt;
+    &lt;div class=&quot;alert__body&quot;&gt;
+        &lt;strong class=&quot;alert__title&quot;&gt;Notifications&lt;/strong&gt;
+        &lt;p class=&quot;alert__text&quot;&gt;You have 3 unread notifications.&lt;/p&gt;
+    &lt;/div&gt;
+    &lt;button class=&quot;alert__close&quot; type=&quot;button&quot; aria-label=&quot;Dismiss&quot; onclick=&quot;this.parentElement.hidden = true&quot;&gt;&amp;times;&lt;/button&gt;
+&lt;/div&gt;">
+                <div class="stage" style="background: #ffffff">
+                    <div class="alert alert--rose a-bounce" role="alert">
+                        <span class="alert__icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9"/><path d="M10.3 21a1.9 1.9 0 0 0 3.4 0"/></svg><span class="alert__badge">3</span></span>
+                        <div class="alert__body">
+                            <strong class="alert__title">Notifications</strong>
+                            <p class="alert__text">You have 3 unread notifications.</p>
+                        </div>
+                        <button class="alert__close" type="button" aria-label="Dismiss" onclick="this.parentElement.hidden = true">&times;</button>
+                    </div>
+                </div>
+                <div class="info">
+                    <h3><span class="num">37</span>Notification Badge</h3>
+                    <dl class="facts">
+                        <div><dt>Enters</dt><dd>Bounce In</dd></div>
+                        <div><dt>Hover</dt><dd>none</dd></div>
+                    </dl>
+                    <code class="classes">alert alert--rose a-bounce</code>
+                    <div class="actions">
+                        <a class="btn-dl" href="downloads/37-notification-badge.zip" download>Download ZIP</a>
+                        <button class="act" type="button" data-act="replay">Replay</button>
+                        <button class="act" type="button" data-act="copy">Copy code</button>
+                        <a class="act" href="alerts/37-notification-badge/index.html">Open page</a>
+                    </div>
+                </div>
+            </article>
+            <article class="item" data-name="syncing spinner toasts &amp; notifications fade in none alert--info a-fade is-spinning" data-code="&lt;div class=&quot;alert alert--info a-fade is-spinning&quot; role=&quot;alert&quot;&gt;
+    &lt;span class=&quot;alert__icon&quot;&gt;&lt;svg viewBox=&quot;0 0 24 24&quot; fill=&quot;none&quot; stroke=&quot;currentColor&quot; stroke-width=&quot;2&quot; stroke-linecap=&quot;round&quot; stroke-linejoin=&quot;round&quot; aria-hidden=&quot;true&quot;&gt;&lt;path d=&quot;M21 12a9 9 0 1 1-6.2-8.55&quot;/&gt;&lt;/svg&gt;&lt;/span&gt;
+    &lt;div class=&quot;alert__body&quot;&gt;
+        &lt;strong class=&quot;alert__title&quot;&gt;Syncing&lt;/strong&gt;
+        &lt;p class=&quot;alert__text&quot;&gt;Backing up your files...&lt;/p&gt;
+    &lt;/div&gt;
+    &lt;button class=&quot;alert__close&quot; type=&quot;button&quot; aria-label=&quot;Dismiss&quot; onclick=&quot;this.parentElement.hidden = true&quot;&gt;&amp;times;&lt;/button&gt;
+&lt;/div&gt;">
+                <div class="stage" style="background: #ffffff">
+                    <div class="alert alert--info a-fade is-spinning" role="alert">
+                        <span class="alert__icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12a9 9 0 1 1-6.2-8.55"/></svg></span>
+                        <div class="alert__body">
+                            <strong class="alert__title">Syncing</strong>
+                            <p class="alert__text">Backing up your files...</p>
+                        </div>
+                        <button class="alert__close" type="button" aria-label="Dismiss" onclick="this.parentElement.hidden = true">&times;</button>
+                    </div>
+                </div>
+                <div class="info">
+                    <h3><span class="num">38</span>Syncing Spinner</h3>
+                    <dl class="facts">
+                        <div><dt>Enters</dt><dd>Fade In</dd></div>
+                        <div><dt>Hover</dt><dd>none</dd></div>
+                    </dl>
+                    <code class="classes">alert alert--info a-fade is-spinning</code>
+                    <div class="actions">
+                        <a class="btn-dl" href="downloads/38-syncing-spinner.zip" download>Download ZIP</a>
+                        <button class="act" type="button" data-act="replay">Replay</button>
+                        <button class="act" type="button" data-act="copy">Copy code</button>
+                        <a class="act" href="alerts/38-syncing-spinner/index.html">Open page</a>
+                    </div>
+                </div>
+            </article>
+            <article class="item" data-name="update available toasts &amp; notifications zoom in none alert--violet alert--elevated a-zoom" data-code="&lt;div class=&quot;alert alert--violet alert--elevated a-zoom&quot; role=&quot;alert&quot;&gt;
+    &lt;span class=&quot;alert__icon&quot;&gt;&lt;svg viewBox=&quot;0 0 24 24&quot; fill=&quot;none&quot; stroke=&quot;currentColor&quot; stroke-width=&quot;2&quot; stroke-linecap=&quot;round&quot; stroke-linejoin=&quot;round&quot; aria-hidden=&quot;true&quot;&gt;&lt;path d=&quot;M3 12a9 9 0 0 1 15-6.7L21 8&quot;/&gt;&lt;path d=&quot;M21 3v5h-5M21 12a9 9 0 0 1-15 6.7L3 16&quot;/&gt;&lt;path d=&quot;M8 16H3v5&quot;/&gt;&lt;/svg&gt;&lt;/span&gt;
+    &lt;div class=&quot;alert__body&quot;&gt;
+        &lt;strong class=&quot;alert__title&quot;&gt;Update available&lt;/strong&gt;
+        &lt;p class=&quot;alert__text&quot;&gt;Version 2.4 adds dark mode.&lt;/p&gt;
+        &lt;div class=&quot;alert__actions&quot;&gt;
+            &lt;button class=&quot;alert__btn alert__btn--fill&quot; type=&quot;button&quot;&gt;Update now&lt;/button&gt;
+            &lt;button class=&quot;alert__btn&quot; type=&quot;button&quot;&gt;Later&lt;/button&gt;
+        &lt;/div&gt;
+    &lt;/div&gt;
+    &lt;button class=&quot;alert__close&quot; type=&quot;button&quot; aria-label=&quot;Dismiss&quot; onclick=&quot;this.parentElement.hidden = true&quot;&gt;&amp;times;&lt;/button&gt;
+&lt;/div&gt;">
+                <div class="stage" style="background: #eceef0">
+                    <div class="alert alert--violet alert--elevated a-zoom" role="alert">
+                        <span class="alert__icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 12a9 9 0 0 1 15-6.7L21 8"/><path d="M21 3v5h-5M21 12a9 9 0 0 1-15 6.7L3 16"/><path d="M8 16H3v5"/></svg></span>
+                        <div class="alert__body">
+                            <strong class="alert__title">Update available</strong>
+                            <p class="alert__text">Version 2.4 adds dark mode.</p>
+                            <div class="alert__actions">
+                                <button class="alert__btn alert__btn--fill" type="button">Update now</button>
+                                <button class="alert__btn" type="button">Later</button>
+                            </div>
+                        </div>
+                        <button class="alert__close" type="button" aria-label="Dismiss" onclick="this.parentElement.hidden = true">&times;</button>
+                    </div>
+                </div>
+                <div class="info">
+                    <h3><span class="num">39</span>Update Available</h3>
+                    <dl class="facts">
+                        <div><dt>Enters</dt><dd>Zoom In</dd></div>
+                        <div><dt>Hover</dt><dd>none</dd></div>
+                    </dl>
+                    <code class="classes">alert alert--violet alert--elevated a-zoom</code>
+                    <div class="actions">
+                        <a class="btn-dl" href="downloads/39-update-available.zip" download>Download ZIP</a>
+                        <button class="act" type="button" data-act="replay">Replay</button>
+                        <button class="act" type="button" data-act="copy">Copy code</button>
+                        <a class="act" href="alerts/39-update-available/index.html">Open page</a>
+                    </div>
+                </div>
+            </article>
+            <article class="item" data-name="offline banner toasts &amp; notifications slide in down none alert--warning alert--banner alert--solid a-slide-down" data-code="&lt;div class=&quot;alert alert--warning alert--banner alert--solid a-slide-down&quot; role=&quot;alert&quot;&gt;
+    &lt;span class=&quot;alert__icon&quot;&gt;&lt;svg viewBox=&quot;0 0 24 24&quot; fill=&quot;none&quot; stroke=&quot;currentColor&quot; stroke-width=&quot;2&quot; stroke-linecap=&quot;round&quot; stroke-linejoin=&quot;round&quot; aria-hidden=&quot;true&quot;&gt;&lt;path d=&quot;M2 2l20 20&quot;/&gt;&lt;path d=&quot;M8.5 16.4a5 5 0 0 1 7 0M2 8.8a15 15 0 0 1 4.2-2.6M10.7 5.1A15 15 0 0 1 22 8.8M5 12.9a10 10 0 0 1 5.2-2.7M16.7 11.2A10 10 0 0 1 19 12.9&quot;/&gt;&lt;path d=&quot;M12 20h.01&quot;/&gt;&lt;/svg&gt;&lt;/span&gt;
+    &lt;div class=&quot;alert__body&quot;&gt;
+        &lt;strong class=&quot;alert__title&quot;&gt;You&#x27;re offline&lt;/strong&gt;
+        &lt;p class=&quot;alert__text&quot;&gt;Changes will sync when you reconnect.&lt;/p&gt;
+    &lt;/div&gt;
+    &lt;button class=&quot;alert__close&quot; type=&quot;button&quot; aria-label=&quot;Dismiss&quot; onclick=&quot;this.parentElement.hidden = true&quot;&gt;&amp;times;&lt;/button&gt;
+&lt;/div&gt;">
+                <div class="stage" style="background: #ffffff">
+                    <div class="alert alert--warning alert--banner alert--solid a-slide-down" role="alert">
+                        <span class="alert__icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 2l20 20"/><path d="M8.5 16.4a5 5 0 0 1 7 0M2 8.8a15 15 0 0 1 4.2-2.6M10.7 5.1A15 15 0 0 1 22 8.8M5 12.9a10 10 0 0 1 5.2-2.7M16.7 11.2A10 10 0 0 1 19 12.9"/><path d="M12 20h.01"/></svg></span>
+                        <div class="alert__body">
+                            <strong class="alert__title">You're offline</strong>
+                            <p class="alert__text">Changes will sync when you reconnect.</p>
+                        </div>
+                        <button class="alert__close" type="button" aria-label="Dismiss" onclick="this.parentElement.hidden = true">&times;</button>
+                    </div>
+                </div>
+                <div class="info">
+                    <h3><span class="num">40</span>Offline Banner</h3>
+                    <dl class="facts">
+                        <div><dt>Enters</dt><dd>Slide In Down</dd></div>
+                        <div><dt>Hover</dt><dd>none</dd></div>
+                    </dl>
+                    <code class="classes">alert alert--warning alert--banner alert--solid a-slide-down</code>
+                    <div class="actions">
+                        <a class="btn-dl" href="downloads/40-offline-banner.zip" download>Download ZIP</a>
+                        <button class="act" type="button" data-act="replay">Replay</button>
+                        <button class="act" type="button" data-act="copy">Copy code</button>
+                        <a class="act" href="alerts/40-offline-banner/index.html">Open page</a>
+                    </div>
+                </div>
+            </article>
+            </section>
+
+            <!-- Category 5: Style Variants -->
+            <section class="group" data-cat="4" id="styles">
+                <div class="group-head">
+                    <h2>Style Variants</h2>
+                    <p>Ten looks for the same message.</p>
+                </div>
+            <article class="item" data-name="solid style variants fade in lift alert--success alert--solid a-fade h-lift" data-code="&lt;div class=&quot;alert alert--success alert--solid a-fade h-lift&quot; role=&quot;alert&quot;&gt;
+    &lt;span class=&quot;alert__icon&quot;&gt;&lt;svg viewBox=&quot;0 0 24 24&quot; fill=&quot;none&quot; stroke=&quot;currentColor&quot; stroke-width=&quot;2&quot; stroke-linecap=&quot;round&quot; stroke-linejoin=&quot;round&quot; aria-hidden=&quot;true&quot;&gt;&lt;circle cx=&quot;12&quot; cy=&quot;12&quot; r=&quot;10&quot;/&gt;&lt;path d=&quot;m8.5 12.5 2.5 2.5 4.5-5&quot;/&gt;&lt;/svg&gt;&lt;/span&gt;
+    &lt;div class=&quot;alert__body&quot;&gt;
+        &lt;strong class=&quot;alert__title&quot;&gt;Solid&lt;/strong&gt;
+        &lt;p class=&quot;alert__text&quot;&gt;Filled with the accent color.&lt;/p&gt;
+    &lt;/div&gt;
+    &lt;button class=&quot;alert__close&quot; type=&quot;button&quot; aria-label=&quot;Dismiss&quot; onclick=&quot;this.parentElement.hidden = true&quot;&gt;&amp;times;&lt;/button&gt;
+&lt;/div&gt;">
+                <div class="stage" style="background: #ffffff">
+                    <div class="alert alert--success alert--solid a-fade h-lift" role="alert">
+                        <span class="alert__icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><path d="m8.5 12.5 2.5 2.5 4.5-5"/></svg></span>
+                        <div class="alert__body">
+                            <strong class="alert__title">Solid</strong>
+                            <p class="alert__text">Filled with the accent color.</p>
+                        </div>
+                        <button class="alert__close" type="button" aria-label="Dismiss" onclick="this.parentElement.hidden = true">&times;</button>
+                    </div>
+                </div>
+                <div class="info">
+                    <h3><span class="num">41</span>Solid</h3>
+                    <dl class="facts">
+                        <div><dt>Enters</dt><dd>Fade In</dd></div>
+                        <div><dt>Hover</dt><dd>Lift</dd></div>
+                    </dl>
+                    <code class="classes">alert alert--success alert--solid a-fade h-lift</code>
+                    <div class="actions">
+                        <a class="btn-dl" href="downloads/41-solid.zip" download>Download ZIP</a>
+                        <button class="act" type="button" data-act="replay">Replay</button>
+                        <button class="act" type="button" data-act="copy">Copy code</button>
+                        <a class="act" href="alerts/41-solid/index.html">Open page</a>
+                    </div>
+                </div>
+            </article>
+            <article class="item" data-name="outline style variants fade in color fill sweep alert--info alert--outline a-fade h-fill" data-code="&lt;div class=&quot;alert alert--info alert--outline a-fade h-fill&quot; role=&quot;alert&quot;&gt;
+    &lt;span class=&quot;alert__icon&quot;&gt;&lt;svg viewBox=&quot;0 0 24 24&quot; fill=&quot;none&quot; stroke=&quot;currentColor&quot; stroke-width=&quot;2&quot; stroke-linecap=&quot;round&quot; stroke-linejoin=&quot;round&quot; aria-hidden=&quot;true&quot;&gt;&lt;circle cx=&quot;12&quot; cy=&quot;12&quot; r=&quot;10&quot;/&gt;&lt;path d=&quot;M12 16v-4M12 8h.01&quot;/&gt;&lt;/svg&gt;&lt;/span&gt;
+    &lt;div class=&quot;alert__body&quot;&gt;
+        &lt;strong class=&quot;alert__title&quot;&gt;Outline&lt;/strong&gt;
+        &lt;p class=&quot;alert__text&quot;&gt;Transparent with a bold border.&lt;/p&gt;
+    &lt;/div&gt;
+    &lt;button class=&quot;alert__close&quot; type=&quot;button&quot; aria-label=&quot;Dismiss&quot; onclick=&quot;this.parentElement.hidden = true&quot;&gt;&amp;times;&lt;/button&gt;
+&lt;/div&gt;">
+                <div class="stage" style="background: #ffffff">
+                    <div class="alert alert--info alert--outline a-fade h-fill" role="alert">
+                        <span class="alert__icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><path d="M12 16v-4M12 8h.01"/></svg></span>
+                        <div class="alert__body">
+                            <strong class="alert__title">Outline</strong>
+                            <p class="alert__text">Transparent with a bold border.</p>
+                        </div>
+                        <button class="alert__close" type="button" aria-label="Dismiss" onclick="this.parentElement.hidden = true">&times;</button>
+                    </div>
+                </div>
+                <div class="info">
+                    <h3><span class="num">42</span>Outline</h3>
+                    <dl class="facts">
+                        <div><dt>Enters</dt><dd>Fade In</dd></div>
+                        <div><dt>Hover</dt><dd>Color Fill Sweep</dd></div>
+                    </dl>
+                    <code class="classes">alert alert--info alert--outline a-fade h-fill</code>
+                    <div class="actions">
+                        <a class="btn-dl" href="downloads/42-outline.zip" download>Download ZIP</a>
+                        <button class="act" type="button" data-act="replay">Replay</button>
+                        <button class="act" type="button" data-act="copy">Copy code</button>
+                        <a class="act" href="alerts/42-outline/index.html">Open page</a>
+                    </div>
+                </div>
+            </article>
+            <article class="item" data-name="left accent style variants fade in lift alert--warning alert--accent a-fade h-lift" data-code="&lt;div class=&quot;alert alert--warning alert--accent a-fade h-lift&quot; role=&quot;alert&quot;&gt;
+    &lt;span class=&quot;alert__icon&quot;&gt;&lt;svg viewBox=&quot;0 0 24 24&quot; fill=&quot;none&quot; stroke=&quot;currentColor&quot; stroke-width=&quot;2&quot; stroke-linecap=&quot;round&quot; stroke-linejoin=&quot;round&quot; aria-hidden=&quot;true&quot;&gt;&lt;path d=&quot;M10.3 3.9 1.8 18a2 2 0 0 0 1.7 3h17a2 2 0 0 0 1.7-3L13.7 3.9a2 2 0 0 0-3.4 0z&quot;/&gt;&lt;path d=&quot;M12 9v4M12 17h.01&quot;/&gt;&lt;/svg&gt;&lt;/span&gt;
+    &lt;div class=&quot;alert__body&quot;&gt;
+        &lt;strong class=&quot;alert__title&quot;&gt;Left accent&lt;/strong&gt;
+        &lt;p class=&quot;alert__text&quot;&gt;A thick bar marks the status.&lt;/p&gt;
+    &lt;/div&gt;
+    &lt;button class=&quot;alert__close&quot; type=&quot;button&quot; aria-label=&quot;Dismiss&quot; onclick=&quot;this.parentElement.hidden = true&quot;&gt;&amp;times;&lt;/button&gt;
+&lt;/div&gt;">
+                <div class="stage" style="background: #ffffff">
+                    <div class="alert alert--warning alert--accent a-fade h-lift" role="alert">
+                        <span class="alert__icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10.3 3.9 1.8 18a2 2 0 0 0 1.7 3h17a2 2 0 0 0 1.7-3L13.7 3.9a2 2 0 0 0-3.4 0z"/><path d="M12 9v4M12 17h.01"/></svg></span>
+                        <div class="alert__body">
+                            <strong class="alert__title">Left accent</strong>
+                            <p class="alert__text">A thick bar marks the status.</p>
+                        </div>
+                        <button class="alert__close" type="button" aria-label="Dismiss" onclick="this.parentElement.hidden = true">&times;</button>
+                    </div>
+                </div>
+                <div class="info">
+                    <h3><span class="num">43</span>Left Accent</h3>
+                    <dl class="facts">
+                        <div><dt>Enters</dt><dd>Fade In</dd></div>
+                        <div><dt>Hover</dt><dd>Lift</dd></div>
+                    </dl>
+                    <code class="classes">alert alert--warning alert--accent a-fade h-lift</code>
+                    <div class="actions">
+                        <a class="btn-dl" href="downloads/43-left-accent.zip" download>Download ZIP</a>
+                        <button class="act" type="button" data-act="replay">Replay</button>
+                        <button class="act" type="button" data-act="copy">Copy code</button>
+                        <a class="act" href="alerts/43-left-accent/index.html">Open page</a>
+                    </div>
+                </div>
+            </article>
+            <article class="item" data-name="glass style variants fade in lift alert--info alert--glass a-fade h-lift" data-code="&lt;div class=&quot;alert alert--info alert--glass a-fade h-lift&quot; role=&quot;alert&quot;&gt;
+    &lt;span class=&quot;alert__icon&quot;&gt;&lt;svg viewBox=&quot;0 0 24 24&quot; fill=&quot;none&quot; stroke=&quot;currentColor&quot; stroke-width=&quot;2&quot; stroke-linecap=&quot;round&quot; stroke-linejoin=&quot;round&quot; aria-hidden=&quot;true&quot;&gt;&lt;circle cx=&quot;12&quot; cy=&quot;12&quot; r=&quot;10&quot;/&gt;&lt;path d=&quot;M12 16v-4M12 8h.01&quot;/&gt;&lt;/svg&gt;&lt;/span&gt;
+    &lt;div class=&quot;alert__body&quot;&gt;
+        &lt;strong class=&quot;alert__title&quot;&gt;Glass&lt;/strong&gt;
+        &lt;p class=&quot;alert__text&quot;&gt;Frosted look on colorful backgrounds.&lt;/p&gt;
+    &lt;/div&gt;
+    &lt;button class=&quot;alert__close&quot; type=&quot;button&quot; aria-label=&quot;Dismiss&quot; onclick=&quot;this.parentElement.hidden = true&quot;&gt;&amp;times;&lt;/button&gt;
+&lt;/div&gt;">
+                <div class="stage" style="background: linear-gradient(135deg, #1e3a8a, #7c3aed)">
+                    <div class="alert alert--info alert--glass a-fade h-lift" role="alert">
+                        <span class="alert__icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><path d="M12 16v-4M12 8h.01"/></svg></span>
+                        <div class="alert__body">
+                            <strong class="alert__title">Glass</strong>
+                            <p class="alert__text">Frosted look on colorful backgrounds.</p>
+                        </div>
+                        <button class="alert__close" type="button" aria-label="Dismiss" onclick="this.parentElement.hidden = true">&times;</button>
+                    </div>
+                </div>
+                <div class="info">
+                    <h3><span class="num">44</span>Glass</h3>
+                    <dl class="facts">
+                        <div><dt>Enters</dt><dd>Fade In</dd></div>
+                        <div><dt>Hover</dt><dd>Lift</dd></div>
+                    </dl>
+                    <code class="classes">alert alert--info alert--glass a-fade h-lift</code>
+                    <div class="actions">
+                        <a class="btn-dl" href="downloads/44-glass.zip" download>Download ZIP</a>
+                        <button class="act" type="button" data-act="replay">Replay</button>
+                        <button class="act" type="button" data-act="copy">Copy code</button>
+                        <a class="act" href="alerts/44-glass/index.html">Open page</a>
+                    </div>
+                </div>
+            </article>
+            <article class="item" data-name="gradient style variants fade in glow alert--violet alert--gradient a-fade h-glow" data-code="&lt;div class=&quot;alert alert--violet alert--gradient a-fade h-glow&quot; role=&quot;alert&quot;&gt;
+    &lt;span class=&quot;alert__icon&quot;&gt;&lt;svg viewBox=&quot;0 0 24 24&quot; fill=&quot;none&quot; stroke=&quot;currentColor&quot; stroke-width=&quot;2&quot; stroke-linecap=&quot;round&quot; stroke-linejoin=&quot;round&quot; aria-hidden=&quot;true&quot;&gt;&lt;path d=&quot;m12 2 2.9 6.9 7.1.6-5.4 4.7 1.7 7-6.3-3.8-6.3 3.8 1.7-7L2 9.5l7.1-.6z&quot;/&gt;&lt;/svg&gt;&lt;/span&gt;
+    &lt;div class=&quot;alert__body&quot;&gt;
+        &lt;strong class=&quot;alert__title&quot;&gt;Gradient&lt;/strong&gt;
+        &lt;p class=&quot;alert__text&quot;&gt;Accent color fading to a darker tone.&lt;/p&gt;
+    &lt;/div&gt;
+    &lt;button class=&quot;alert__close&quot; type=&quot;button&quot; aria-label=&quot;Dismiss&quot; onclick=&quot;this.parentElement.hidden = true&quot;&gt;&amp;times;&lt;/button&gt;
+&lt;/div&gt;">
+                <div class="stage" style="background: #ffffff">
+                    <div class="alert alert--violet alert--gradient a-fade h-glow" role="alert">
+                        <span class="alert__icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m12 2 2.9 6.9 7.1.6-5.4 4.7 1.7 7-6.3-3.8-6.3 3.8 1.7-7L2 9.5l7.1-.6z"/></svg></span>
+                        <div class="alert__body">
+                            <strong class="alert__title">Gradient</strong>
+                            <p class="alert__text">Accent color fading to a darker tone.</p>
+                        </div>
+                        <button class="alert__close" type="button" aria-label="Dismiss" onclick="this.parentElement.hidden = true">&times;</button>
+                    </div>
+                </div>
+                <div class="info">
+                    <h3><span class="num">45</span>Gradient</h3>
+                    <dl class="facts">
+                        <div><dt>Enters</dt><dd>Fade In</dd></div>
+                        <div><dt>Hover</dt><dd>Glow</dd></div>
+                    </dl>
+                    <code class="classes">alert alert--violet alert--gradient a-fade h-glow</code>
+                    <div class="actions">
+                        <a class="btn-dl" href="downloads/45-gradient.zip" download>Download ZIP</a>
+                        <button class="act" type="button" data-act="replay">Replay</button>
+                        <button class="act" type="button" data-act="copy">Copy code</button>
+                        <a class="act" href="alerts/45-gradient/index.html">Open page</a>
+                    </div>
+                </div>
+            </article>
+            <article class="item" data-name="minimal style variants fade in tint shift alert--neutral alert--minimal a-fade h-tint" data-code="&lt;div class=&quot;alert alert--neutral alert--minimal a-fade h-tint&quot; role=&quot;alert&quot;&gt;
+    &lt;span class=&quot;alert__icon&quot;&gt;&lt;svg viewBox=&quot;0 0 24 24&quot; fill=&quot;none&quot; stroke=&quot;currentColor&quot; stroke-width=&quot;2&quot; stroke-linecap=&quot;round&quot; stroke-linejoin=&quot;round&quot; aria-hidden=&quot;true&quot;&gt;&lt;path d=&quot;M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9&quot;/&gt;&lt;path d=&quot;M10.3 21a1.9 1.9 0 0 0 3.4 0&quot;/&gt;&lt;/svg&gt;&lt;/span&gt;
+    &lt;div class=&quot;alert__body&quot;&gt;
+        &lt;strong class=&quot;alert__title&quot;&gt;Minimal&lt;/strong&gt;
+        &lt;p class=&quot;alert__text&quot;&gt;Just an underline. Quiet and light.&lt;/p&gt;
+    &lt;/div&gt;
+    &lt;button class=&quot;alert__close&quot; type=&quot;button&quot; aria-label=&quot;Dismiss&quot; onclick=&quot;this.parentElement.hidden = true&quot;&gt;&amp;times;&lt;/button&gt;
+&lt;/div&gt;">
+                <div class="stage" style="background: #ffffff">
+                    <div class="alert alert--neutral alert--minimal a-fade h-tint" role="alert">
+                        <span class="alert__icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9"/><path d="M10.3 21a1.9 1.9 0 0 0 3.4 0"/></svg></span>
+                        <div class="alert__body">
+                            <strong class="alert__title">Minimal</strong>
+                            <p class="alert__text">Just an underline. Quiet and light.</p>
+                        </div>
+                        <button class="alert__close" type="button" aria-label="Dismiss" onclick="this.parentElement.hidden = true">&times;</button>
+                    </div>
+                </div>
+                <div class="info">
+                    <h3><span class="num">46</span>Minimal</h3>
+                    <dl class="facts">
+                        <div><dt>Enters</dt><dd>Fade In</dd></div>
+                        <div><dt>Hover</dt><dd>Tint Shift</dd></div>
+                    </dl>
+                    <code class="classes">alert alert--neutral alert--minimal a-fade h-tint</code>
+                    <div class="actions">
+                        <a class="btn-dl" href="downloads/46-minimal.zip" download>Download ZIP</a>
+                        <button class="act" type="button" data-act="replay">Replay</button>
+                        <button class="act" type="button" data-act="copy">Copy code</button>
+                        <a class="act" href="alerts/46-minimal/index.html">Open page</a>
+                    </div>
+                </div>
+            </article>
+            <article class="item" data-name="elevated style variants fade in lift alert--error alert--elevated a-fade h-lift" data-code="&lt;div class=&quot;alert alert--error alert--elevated a-fade h-lift&quot; role=&quot;alert&quot;&gt;
+    &lt;span class=&quot;alert__icon&quot;&gt;&lt;svg viewBox=&quot;0 0 24 24&quot; fill=&quot;none&quot; stroke=&quot;currentColor&quot; stroke-width=&quot;2&quot; stroke-linecap=&quot;round&quot; stroke-linejoin=&quot;round&quot; aria-hidden=&quot;true&quot;&gt;&lt;circle cx=&quot;12&quot; cy=&quot;12&quot; r=&quot;10&quot;/&gt;&lt;path d=&quot;m15 9-6 6M9 9l6 6&quot;/&gt;&lt;/svg&gt;&lt;/span&gt;
+    &lt;div class=&quot;alert__body&quot;&gt;
+        &lt;strong class=&quot;alert__title&quot;&gt;Elevated&lt;/strong&gt;
+        &lt;p class=&quot;alert__text&quot;&gt;A white card floating above the page.&lt;/p&gt;
+    &lt;/div&gt;
+    &lt;button class=&quot;alert__close&quot; type=&quot;button&quot; aria-label=&quot;Dismiss&quot; onclick=&quot;this.parentElement.hidden = true&quot;&gt;&amp;times;&lt;/button&gt;
+&lt;/div&gt;">
+                <div class="stage" style="background: #eceef0">
+                    <div class="alert alert--error alert--elevated a-fade h-lift" role="alert">
+                        <span class="alert__icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><path d="m15 9-6 6M9 9l6 6"/></svg></span>
+                        <div class="alert__body">
+                            <strong class="alert__title">Elevated</strong>
+                            <p class="alert__text">A white card floating above the page.</p>
+                        </div>
+                        <button class="alert__close" type="button" aria-label="Dismiss" onclick="this.parentElement.hidden = true">&times;</button>
+                    </div>
+                </div>
+                <div class="info">
+                    <h3><span class="num">47</span>Elevated</h3>
+                    <dl class="facts">
+                        <div><dt>Enters</dt><dd>Fade In</dd></div>
+                        <div><dt>Hover</dt><dd>Lift</dd></div>
+                    </dl>
+                    <code class="classes">alert alert--error alert--elevated a-fade h-lift</code>
+                    <div class="actions">
+                        <a class="btn-dl" href="downloads/47-elevated.zip" download>Download ZIP</a>
+                        <button class="act" type="button" data-act="replay">Replay</button>
+                        <button class="act" type="button" data-act="copy">Copy code</button>
+                        <a class="act" href="alerts/47-elevated/index.html">Open page</a>
+                    </div>
+                </div>
+            </article>
+            <article class="item" data-name="icon circle style variants fade in lift alert--success alert--icon-circle a-fade h-lift" data-code="&lt;div class=&quot;alert alert--success alert--icon-circle a-fade h-lift&quot; role=&quot;alert&quot;&gt;
+    &lt;span class=&quot;alert__icon&quot;&gt;&lt;svg viewBox=&quot;0 0 24 24&quot; fill=&quot;none&quot; stroke=&quot;currentColor&quot; stroke-width=&quot;2&quot; stroke-linecap=&quot;round&quot; stroke-linejoin=&quot;round&quot; aria-hidden=&quot;true&quot;&gt;&lt;circle cx=&quot;12&quot; cy=&quot;12&quot; r=&quot;10&quot;/&gt;&lt;path d=&quot;m8.5 12.5 2.5 2.5 4.5-5&quot;/&gt;&lt;/svg&gt;&lt;/span&gt;
+    &lt;div class=&quot;alert__body&quot;&gt;
+        &lt;strong class=&quot;alert__title&quot;&gt;Icon circle&lt;/strong&gt;
+        &lt;p class=&quot;alert__text&quot;&gt;The icon sits in a filled circle.&lt;/p&gt;
+    &lt;/div&gt;
+    &lt;button class=&quot;alert__close&quot; type=&quot;button&quot; aria-label=&quot;Dismiss&quot; onclick=&quot;this.parentElement.hidden = true&quot;&gt;&amp;times;&lt;/button&gt;
+&lt;/div&gt;">
+                <div class="stage" style="background: #ffffff">
+                    <div class="alert alert--success alert--icon-circle a-fade h-lift" role="alert">
+                        <span class="alert__icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><path d="m8.5 12.5 2.5 2.5 4.5-5"/></svg></span>
+                        <div class="alert__body">
+                            <strong class="alert__title">Icon circle</strong>
+                            <p class="alert__text">The icon sits in a filled circle.</p>
+                        </div>
+                        <button class="alert__close" type="button" aria-label="Dismiss" onclick="this.parentElement.hidden = true">&times;</button>
+                    </div>
+                </div>
+                <div class="info">
+                    <h3><span class="num">48</span>Icon Circle</h3>
+                    <dl class="facts">
+                        <div><dt>Enters</dt><dd>Fade In</dd></div>
+                        <div><dt>Hover</dt><dd>Lift</dd></div>
+                    </dl>
+                    <code class="classes">alert alert--success alert--icon-circle a-fade h-lift</code>
+                    <div class="actions">
+                        <a class="btn-dl" href="downloads/48-icon-circle.zip" download>Download ZIP</a>
+                        <button class="act" type="button" data-act="replay">Replay</button>
+                        <button class="act" type="button" data-act="copy">Copy code</button>
+                        <a class="act" href="alerts/48-icon-circle/index.html">Open page</a>
+                    </div>
+                </div>
+            </article>
+            <article class="item" data-name="compact pill style variants zoom in scale up alert--teal alert--pill a-zoom h-scale" data-code="&lt;div class=&quot;alert alert--teal alert--pill a-zoom h-scale&quot; role=&quot;alert&quot;&gt;
+    &lt;span class=&quot;alert__icon&quot;&gt;&lt;svg viewBox=&quot;0 0 24 24&quot; fill=&quot;none&quot; stroke=&quot;currentColor&quot; stroke-width=&quot;2&quot; stroke-linecap=&quot;round&quot; stroke-linejoin=&quot;round&quot; aria-hidden=&quot;true&quot;&gt;&lt;path d=&quot;M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z&quot;/&gt;&lt;path d=&quot;m9 12 2 2 4-4&quot;/&gt;&lt;/svg&gt;&lt;/span&gt;
+    &lt;div class=&quot;alert__body&quot;&gt;
+        &lt;p class=&quot;alert__text&quot;&gt;Account verified.&lt;/p&gt;
+    &lt;/div&gt;
+    &lt;button class=&quot;alert__close&quot; type=&quot;button&quot; aria-label=&quot;Dismiss&quot; onclick=&quot;this.parentElement.hidden = true&quot;&gt;&amp;times;&lt;/button&gt;
+&lt;/div&gt;">
+                <div class="stage" style="background: #ffffff">
+                    <div class="alert alert--teal alert--pill a-zoom h-scale" role="alert">
+                        <span class="alert__icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/><path d="m9 12 2 2 4-4"/></svg></span>
+                        <div class="alert__body">
+                            <p class="alert__text">Account verified.</p>
+                        </div>
+                        <button class="alert__close" type="button" aria-label="Dismiss" onclick="this.parentElement.hidden = true">&times;</button>
+                    </div>
+                </div>
+                <div class="info">
+                    <h3><span class="num">49</span>Compact Pill</h3>
+                    <dl class="facts">
+                        <div><dt>Enters</dt><dd>Zoom In</dd></div>
+                        <div><dt>Hover</dt><dd>Scale Up</dd></div>
+                    </dl>
+                    <code class="classes">alert alert--teal alert--pill a-zoom h-scale</code>
+                    <div class="actions">
+                        <a class="btn-dl" href="downloads/49-compact-pill.zip" download>Download ZIP</a>
+                        <button class="act" type="button" data-act="replay">Replay</button>
+                        <button class="act" type="button" data-act="copy">Copy code</button>
+                        <a class="act" href="alerts/49-compact-pill/index.html">Open page</a>
+                    </div>
+                </div>
+            </article>
+            <article class="item" data-name="full-width banner style variants slide in down tint shift alert--info alert--banner a-slide-down h-tint" data-code="&lt;div class=&quot;alert alert--info alert--banner a-slide-down h-tint&quot; role=&quot;alert&quot;&gt;
+    &lt;span class=&quot;alert__icon&quot;&gt;&lt;svg viewBox=&quot;0 0 24 24&quot; fill=&quot;none&quot; stroke=&quot;currentColor&quot; stroke-width=&quot;2&quot; stroke-linecap=&quot;round&quot; stroke-linejoin=&quot;round&quot; aria-hidden=&quot;true&quot;&gt;&lt;circle cx=&quot;12&quot; cy=&quot;12&quot; r=&quot;10&quot;/&gt;&lt;path d=&quot;M12 16v-4M12 8h.01&quot;/&gt;&lt;/svg&gt;&lt;/span&gt;
+    &lt;div class=&quot;alert__body&quot;&gt;
+        &lt;strong class=&quot;alert__title&quot;&gt;Scheduled maintenance&lt;/strong&gt;
+        &lt;p class=&quot;alert__text&quot;&gt;Sunday 02:00 to 04:00 UTC.&lt;/p&gt;
+    &lt;/div&gt;
+    &lt;button class=&quot;alert__close&quot; type=&quot;button&quot; aria-label=&quot;Dismiss&quot; onclick=&quot;this.parentElement.hidden = true&quot;&gt;&amp;times;&lt;/button&gt;
+&lt;/div&gt;">
+                <div class="stage" style="background: #ffffff">
+                    <div class="alert alert--info alert--banner a-slide-down h-tint" role="alert">
+                        <span class="alert__icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><path d="M12 16v-4M12 8h.01"/></svg></span>
+                        <div class="alert__body">
+                            <strong class="alert__title">Scheduled maintenance</strong>
+                            <p class="alert__text">Sunday 02:00 to 04:00 UTC.</p>
+                        </div>
+                        <button class="alert__close" type="button" aria-label="Dismiss" onclick="this.parentElement.hidden = true">&times;</button>
+                    </div>
+                </div>
+                <div class="info">
+                    <h3><span class="num">50</span>Full-Width Banner</h3>
+                    <dl class="facts">
+                        <div><dt>Enters</dt><dd>Slide In Down</dd></div>
+                        <div><dt>Hover</dt><dd>Tint Shift</dd></div>
+                    </dl>
+                    <code class="classes">alert alert--info alert--banner a-slide-down h-tint</code>
+                    <div class="actions">
+                        <a class="btn-dl" href="downloads/50-full-width-banner.zip" download>Download ZIP</a>
+                        <button class="act" type="button" data-act="replay">Replay</button>
+                        <button class="act" type="button" data-act="copy">Copy code</button>
+                        <a class="act" href="alerts/50-full-width-banner/index.html">Open page</a>
+                    </div>
+                </div>
+            </article>
+            </section>
+
+            <!-- Shown by the script when no alert matches the search -->
+            <p id="empty" class="empty" hidden>No alert matches your search.</p>
+        </main>
+    </div>
+
+    <!-- ========== Gallery logic: filter, replay, copy, hero loop ========== -->
+    <script>
+        // ----- DOM references and state -----
+        var searchInput = document.getElementById('search');
+        var navItems    = document.querySelectorAll('.nav-item');
+        var groups      = document.querySelectorAll('.group');
+        var activeCat   = 'all';   // 'all' or the category index as a string
+
+        /**
+         * Show or hide alerts by search text and active category. Empty
+         * categories are hidden and a message appears when nothing matches.
+         */
+        function applyFilters() {
+            var term = searchInput.value.trim().toLowerCase();
+            var total = 0;
+
+            groups.forEach(function (group) {
+                var visible = 0;
+                var inCategory = (activeCat === 'all' || activeCat === group.dataset.cat);
+
+                group.querySelectorAll('.item').forEach(function (item) {
+                    var show = inCategory && item.dataset.name.indexOf(term) > -1;
+                    item.hidden = !show;
+                    if (show) visible++;
+                });
+
+                group.hidden = !visible;
+                total += visible;
+            });
+
+            document.getElementById('empty').hidden = total > 0;
+        }
+
+        searchInput.addEventListener('input', applyFilters);
+
+        navItems.forEach(function (btn) {
+            btn.addEventListener('click', function () {
+                navItems.forEach(function (n) { n.classList.remove('active'); });
+                btn.classList.add('active');
+                activeCat = btn.dataset.cat;
+                applyFilters();
+                window.scrollTo({ top: 0, behavior: 'smooth' });
+            });
+        });
+
+        /** Restart the entrance animation of the alert inside an item. */
+        function replay(item) {
+            var nodes = item.querySelectorAll('.alert, .alert *');
+            item.querySelector('.alert').hidden = false;
+            nodes.forEach(function (el) { el.style.animation = 'none'; });
+            void item.offsetWidth;   // force a reflow so the animation restarts
+            nodes.forEach(function (el) { el.style.animation = ''; });
+        }
+
+        /** Copy text to the clipboard, with a fallback for older browsers. */
+        function copyText(text) {
+            if (navigator.clipboard && navigator.clipboard.writeText) {
+                return navigator.clipboard.writeText(text);
+            }
+            var area = document.createElement('textarea');
+            area.value = text;
+            document.body.appendChild(area);
+            area.select();
+            document.execCommand('copy');
+            document.body.removeChild(area);
+            return Promise.resolve();
+        }
+
+        // One delegated listener handles every Replay and Copy button
+        document.addEventListener('click', function (event) {
+            var btn = event.target.closest('[data-act]');
+            if (!btn) return;
+            var item = btn.closest('.item');
+
+            if (btn.dataset.act === 'replay') {
+                replay(item);
+            } else if (btn.dataset.act === 'copy') {
+                copyText(item.dataset.code).then(function () {
+                    btn.textContent = 'Copied';
+                    setTimeout(function () { btn.textContent = 'Copy code'; }, 1600);
+                });
+            }
+        });
+
+        // ----- Hero loop -----
+        // Replaces one slot every few seconds with a new alert and a different entrance.
+        var ICONS = {"check": "<svg viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><circle cx=\"12\" cy=\"12\" r=\"10\"/><path d=\"m8.5 12.5 2.5 2.5 4.5-5\"/></svg>", "error": "<svg viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><circle cx=\"12\" cy=\"12\" r=\"10\"/><path d=\"m15 9-6 6M9 9l6 6\"/></svg>", "info": "<svg viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><circle cx=\"12\" cy=\"12\" r=\"10\"/><path d=\"M12 16v-4M12 8h.01\"/></svg>", "warn": "<svg viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><path d=\"M10.3 3.9 1.8 18a2 2 0 0 0 1.7 3h17a2 2 0 0 0 1.7-3L13.7 3.9a2 2 0 0 0-3.4 0z\"/><path d=\"M12 9v4M12 17h.01\"/></svg>", "refresh": "<svg viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><path d=\"M3 12a9 9 0 0 1 15-6.7L21 8\"/><path d=\"M21 3v5h-5M21 12a9 9 0 0 1-15 6.7L3 16\"/><path d=\"M8 16H3v5\"/></svg>", "bell": "<svg viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><path d=\"M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9\"/><path d=\"M10.3 21a1.9 1.9 0 0 0 3.4 0\"/></svg>", "shield": "<svg viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><path d=\"M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z\"/><path d=\"m9 12 2 2 4-4\"/></svg>", "upload": "<svg viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><path d=\"M12 15V3m0 0L8 7m4-4 4 4\"/><path d=\"M4 17v2a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-2\"/></svg>", "message": "<svg viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><path d=\"M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z\"/></svg>"};
+        var FEED = [
+            { c: 'alert--success a-slide-right', i: 'check',   t: 'Saved',            x: 'Your changes are saved.' },
+            { c: 'alert--warning a-bounce',      i: 'warn',    t: 'Session expiring', x: 'You will be signed out in 5 minutes.' },
+            { c: 'alert--teal a-zoom',           i: 'shield',  t: 'Two-factor is on', x: 'Your account is now better protected.' },
+            { c: 'alert--error a-flip',          i: 'error',   t: 'Payment failed',   x: 'Your card was declined. Try another card.' },
+            { c: 'alert--violet a-slide-down',   i: 'bell',    t: 'Reminder set',     x: 'We will remind you in 5 minutes.' },
+            { c: 'alert--info a-slide-left',     i: 'refresh', t: 'Update ready',     x: 'Version 2.4 adds dark mode.' }
+        ];
+
+        /** Build the markup of one hero alert from a FEED entry. */
+        function heroAlert(n) {
+            return '<div class="alert ' + n.c + '" role="alert">' +
+                '<span class="alert__icon">' + ICONS[n.i] + '</span>' +
+                '<div class="alert__body"><strong class="alert__title">' + n.t + '</strong>' +
+                '<p class="alert__text">' + n.x + '</p></div>' +
+                '<button class="alert__close" type="button" aria-label="Dismiss" onclick="this.parentElement.hidden = true">&times;</button></div>';
+        }
+
+        var reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+        if (!reduceMotion) {
+            var slots = document.querySelectorAll('.tray .slot');
+            var tick = 0;
+            setInterval(function () {
+                slots[tick % slots.length].innerHTML = heroAlert(FEED[(tick + 3) % FEED.length]);
+                tick++;
+            }, 3200);
+        }
+    </script>
+</body>
+</html>

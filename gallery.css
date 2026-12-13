@@ -1,0 +1,448 @@
+/* ==========================================================================
+   Alert Library - Gallery Stylesheet
+   --------------------------------------------------------------------------
+   Layout of the overview page (index.html) only. The alerts themselves are
+   styled by style.css.
+
+   Design notes
+   - Cool concrete background, near-black ink and one red gradient accent
+     (coral to crimson to wine), taken from emergency signage. The accent is
+     used only for the logo, the active menu marker and the download buttons.
+   - Bricolage Grotesque for headings, Instrument Sans for everything else.
+   - The alert list is a ruled index, not a grid of cards.
+
+   Sections
+     1. Fonts and design tokens    5. Alert list (items, stage, info)
+     2. Shell and side menu        6. Buttons and links
+     3. Hero and live tray         7. Empty state and responsive rules
+     4. Category headings
+   ========================================================================== */
+
+/* ===== 1. Fonts and design tokens ===== */
+@font-face {
+    font-family: "Bricolage Grotesque";
+    src: url("fonts/bricolage-grotesque-latin-wght-normal.woff2") format("woff2");
+    font-weight: 200 800;
+    font-display: swap;
+}
+
+@font-face {
+    font-family: "Instrument Sans";
+    src: url("fonts/instrument-sans-latin-wght-normal.woff2") format("woff2");
+    font-weight: 400 700;
+    font-display: swap;
+}
+
+:root {
+    --concrete: #e7e9eb;
+    --ink: #121417;
+    --muted: #5b626b;
+    --rule: rgba(18, 20, 23, .18);
+    --signal: linear-gradient(135deg, #ff7a45 0%, #f0283c 55%, #b3123f 100%);
+    --signal-solid: #f0283c;
+    --signal-light: #ff7a52;
+    --side: #121417;
+    --side-text: #e7e9eb;
+    --side-muted: #8b929c;
+    --display: "Bricolage Grotesque", "Arial Narrow", system-ui, sans-serif;
+    --body: "Instrument Sans", system-ui, -apple-system, "Segoe UI", sans-serif;
+    --mono: ui-monospace, "SF Mono", Menlo, Consolas, monospace;
+}
+
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+}
+
+body {
+    background: var(--concrete);
+    color: var(--ink);
+    font: 15px/1.55 var(--body);
+}
+
+[hidden] {
+    display: none !important;
+}
+
+/* ===== 2. Shell and side menu ===== */
+.shell {
+    display: grid;
+    grid-template-columns: 260px minmax(0, 1fr);
+    min-height: 100vh;
+}
+
+.side {
+    position: sticky;
+    top: 0;
+    display: flex;
+    flex-direction: column;
+    gap: 22px;
+    height: 100vh;
+    padding: 28px 20px;
+    background: var(--side);
+    color: var(--side-text);
+}
+
+.brand {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    color: inherit;
+    font: 800 20px/1 var(--display);
+    letter-spacing: -.01em;
+    text-decoration: none;
+}
+
+.brand svg {
+    width: 32px;
+    height: 32px;
+}
+
+#search {
+    width: 100%;
+    padding: 10px 12px;
+    border: 1px solid #2c3238;
+    border-radius: 4px;
+    background: #1b1f24;
+    color: var(--side-text);
+    font: inherit;
+}
+
+#search::placeholder {
+    color: var(--side-muted);
+}
+
+#search:focus-visible {
+    outline: 2px solid var(--signal-light);
+    outline-offset: 1px;
+}
+
+.nav {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+}
+
+.nav-item {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    position: relative;
+    padding: 9px 12px;
+    border: 0;
+    background: transparent;
+    color: var(--side-muted);
+    font: inherit;
+    text-align: left;
+    cursor: pointer;
+    transition: color .15s ease, background-color .15s ease;
+}
+
+.nav-item b {
+    font-weight: 500;
+    font-size: 13px;
+}
+
+.nav-item:hover {
+    color: var(--side-text);
+    background: #1b1f24;
+}
+
+.nav-item.active::before {
+    content: "";
+    position: absolute;
+    top: 0;
+    bottom: 0;
+    left: 0;
+    width: 3px;
+    background: var(--signal);
+}
+
+.nav-item.active {
+    background: #1b1f24;
+    color: #fff;
+    font-weight: 600;
+}
+
+.nav-item:focus-visible,
+.brand:focus-visible,
+.side-dl:focus-visible {
+    outline: 2px solid var(--signal-light);
+    outline-offset: 2px;
+}
+
+.side-dl {
+    margin-top: auto;
+    padding: 12px 14px;
+    border-radius: 4px;
+    background: var(--signal);
+    color: #fff;
+    font-weight: 700;
+    text-align: center;
+    text-decoration: none;
+    box-shadow: 0 8px 20px -8px rgba(240, 40, 60, .6);
+    transition: transform .15s ease, filter .15s ease;
+}
+
+.side-dl:hover {
+    filter: brightness(1.1);
+    transform: translateY(-2px);
+}
+
+/* ===== 3. Hero and live tray ===== */
+.main {
+    padding: 56px 48px 96px;
+    max-width: 1180px;
+}
+
+.hero {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(320px, 440px);
+    gap: 48px;
+    align-items: center;
+    padding-bottom: 56px;
+}
+
+.hero h1 {
+    font: 800 clamp(40px, 5.4vw, 72px)/1 var(--display);
+    letter-spacing: -.035em;
+}
+
+.hero-copy p {
+    max-width: 440px;
+    margin-top: 20px;
+    color: var(--muted);
+    font-size: 17px;
+}
+
+/* The tray: a hard-edged panel that cycles through alerts */
+.tray {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    padding: 18px;
+    border: 2px solid var(--ink);
+    border-radius: 6px;
+    background: #fff;
+    box-shadow: 8px 8px 0 var(--ink);
+}
+
+.slot {
+    min-height: 76px;
+}
+
+.tray .alert {
+    max-width: none;
+}
+
+/* ===== 4. Category headings ===== */
+.group {
+    margin-top: 56px;
+}
+
+.group-head {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    gap: 6px 24px;
+    padding-top: 16px;
+    border-top: 3px solid var(--ink);
+}
+
+.group-head h2 {
+    font: 800 clamp(26px, 3vw, 38px)/1.1 var(--display);
+    letter-spacing: -.02em;
+}
+
+.group-head p {
+    color: var(--muted);
+}
+
+/* ===== 5. Alert list ===== */
+.item {
+    display: grid;
+    grid-template-columns: minmax(0, 1.15fr) minmax(250px, .85fr);
+    gap: 36px;
+    padding: 28px 0;
+    border-bottom: 1px solid var(--rule);
+}
+
+.group-head + .item {
+    margin-top: 8px;
+}
+
+/* Live preview area; the background comes from an inline style */
+.stage {
+    display: grid;
+    place-items: center;
+    min-height: 190px;
+    padding: 32px 24px;
+    overflow: hidden;
+    border: 1px solid var(--rule);
+    border-radius: 4px;
+}
+
+.stage .alert--banner {
+    margin-inline: -24px;
+    width: calc(100% + 48px);
+}
+
+.info {
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+}
+
+.info h3 {
+    display: flex;
+    align-items: baseline;
+    gap: 10px;
+    font: 700 22px/1.2 var(--display);
+    letter-spacing: -.01em;
+}
+
+.num {
+    color: var(--muted);
+    font: 500 14px var(--body);
+    font-variant-numeric: tabular-nums;
+}
+
+.facts {
+    display: flex;
+    gap: 28px;
+}
+
+.facts dt {
+    color: var(--muted);
+    font-size: 13px;
+}
+
+.facts dd {
+    font-weight: 600;
+}
+
+.classes {
+    display: block;
+    padding: 10px 12px;
+    border-radius: 4px;
+    background: var(--ink);
+    color: #d5d9de;
+    font: 12.5px/1.6 var(--mono);
+    overflow-wrap: anywhere;
+}
+
+/* ===== 6. Buttons and links ===== */
+.actions {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 10px 18px;
+    margin-top: 2px;
+}
+
+.btn-dl {
+    padding: 9px 16px;
+    border: 2px solid var(--ink);
+    border-radius: 4px;
+    background: var(--ink);
+    color: #fff;
+    font-weight: 700;
+    text-decoration: none;
+    transition: background-color .15s ease, color .15s ease, box-shadow .15s ease, transform .15s ease;
+}
+
+.btn-dl:hover {
+    border-color: var(--ink);
+    background: var(--signal);
+    color: #fff;
+    box-shadow: 3px 3px 0 var(--ink);
+    transform: translate(-2px, -2px);
+}
+
+.act {
+    padding: 2px 0;
+    border: 0;
+    border-bottom: 2px solid transparent;
+    background: transparent;
+    color: var(--ink);
+    font: inherit;
+    font-weight: 600;
+    text-decoration: none;
+    cursor: pointer;
+    transition: border-color .15s ease;
+}
+
+.act:hover {
+    border-bottom-color: var(--ink);
+}
+
+.btn-dl:focus-visible,
+.act:focus-visible {
+    outline: 2px solid var(--ink);
+    outline-offset: 3px;
+}
+
+/* ===== 7. Empty state and responsive rules ===== */
+.empty {
+    margin-top: 64px;
+    color: var(--muted);
+    font-size: 17px;
+}
+
+@media (max-width: 1100px) {
+    .item {
+        grid-template-columns: 1fr;
+        gap: 20px;
+    }
+}
+
+@media (max-width: 900px) {
+    .shell {
+        grid-template-columns: minmax(0, 1fr);
+    }
+
+    /* The side menu becomes a top bar with a scrolling category row */
+    .side {
+        position: static;
+        height: auto;
+        padding: 18px 16px;
+        gap: 14px;
+    }
+
+    .nav {
+        flex-direction: row;
+        gap: 6px;
+        min-width: 0;
+        overflow-x: auto;
+    }
+
+    .nav-item {
+        flex: none;
+        gap: 8px;
+    }
+
+    .nav-item.active::before {
+        top: auto;
+        right: 0;
+        width: auto;
+        height: 3px;
+    }
+
+    .side-dl {
+        margin-top: 0;
+    }
+
+    .main {
+        padding: 36px 16px 64px;
+    }
+
+    .hero {
+        grid-template-columns: 1fr;
+        gap: 36px;
+    }
+
+    .tray {
+        box-shadow: 5px 5px 0 var(--ink);
+    }
+}

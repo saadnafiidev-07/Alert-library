@@ -1,0 +1,46 @@
+<!DOCTYPE html>
+<!--
+    Neutral Slate - Alert Library
+    -------------------------------------------------
+    Category        : Status Colors
+    Entrance        : Fade In
+    Hover effect    : Lift
+    Classes         : alert alert--neutral a-fade h-lift
+
+    Standalone page: this folder is self-contained.
+    Copy the <div class="alert"> block and style.css into any project.
+    Icons are inline SVG, so no icon font or CDN is needed.
+-->
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <!-- Local styles (alert component + demo page) -->
+    <link rel="stylesheet" href="style.css">
+    <title>Neutral Slate - Alert Library</title>
+</head>
+<body class="demo-page">
+    <!-- Alert component. The close button hides it with an inline handler. -->
+    <div class="alert alert--neutral a-fade h-lift" role="alert">
+        <span class="alert__icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9"/><path d="M10.3 21a1.9 1.9 0 0 0 3.4 0"/></svg></span>
+        <div class="alert__body">
+            <strong class="alert__title">Report ready</strong>
+            <p class="alert__text">The monthly summary is ready to download.</p>
+        </div>
+        <button class="alert__close" type="button" aria-label="Dismiss" onclick="this.parentElement.hidden = true">&times;</button>
+    </div>
+
+    <!-- Demo only: restarts the entrance animation. Not part of the alert. -->
+    <button class="demo-replay" type="button" id="replay">Replay</button>
+    <script>
+        document.getElementById('replay').addEventListener('click', function () {
+            var nodes = document.querySelectorAll('.alert, .alert *');
+            document.querySelector('.alert').hidden = false;
+            nodes.forEach(function (el) { el.style.animation = 'none'; });
+            void document.body.offsetWidth;   // force a reflow so the animation restarts
+            nodes.forEach(function (el) { el.style.animation = ''; });
+        });
+    </script>
+</body>
+</html>
